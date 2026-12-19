@@ -36,7 +36,7 @@ O MVP contempla a pesquisa por código completo ou parcial, escolha do sentido, 
 
 Login, cadastro, perfis, menus complexos, onboarding obrigatório, mapas, roteamento a pé, planejamento de viagens e cálculo próprio de previsões estão fora do escopo inicial.
 
-A cobertura do Olho Vivo é uma limitação do produto. A documentação da categoria de paradas se refere aos corredores monitorados. A interface deve comunicar essa restrição e identificar a parada destacada como “Ponto monitorado mais próximo”. A expansão por GTFS ou outras fontes é uma decisão futura, dependente de validação e aprovação.
+A cobertura do Olho Vivo é uma limitação do produto. A documentação da categoria de paradas se refere aos corredores monitorados. A interface deve comunicar essa restrição e identificar a parada destacada como “Ponto monitorado mais próximo”. O cadastro GTFS oficial complementa nomes e endereços de paradas monitoradas, após validação do identificador e proximidade das coordenadas ([ADR-0006](docs/architecture/adr/0006-gtfs-stop-catalog.md)). O Olho Vivo continua como fonte de previsão e do conjunto de paradas exibidas.
 
 Documentos de referência: [visão](docs/product/vision.md), [requisitos](docs/product/requirements.md), [jornadas](docs/product/user-journeys.md) e [ADR-0002](docs/architecture/adr/0002-transit-data-sources.md).
 
@@ -383,6 +383,7 @@ Cada spec registra contexto, objetivo, requisitos funcionais e não funcionais, 
 | [ADR-0003](docs/architecture/adr/0003-sptrans-session-and-cache.md) | Sessão, cache e limites de chamadas |
 | [ADR-0004](docs/architecture/adr/0004-client-side-geolocation.md) | Localização no navegador |
 | [ADR-0005](docs/architecture/adr/0005-deployment.md) | Serviço único gerenciado |
+| [ADR-0006](docs/architecture/adr/0006-gtfs-stop-catalog.md) | Complemento cadastral GTFS |
 
 ### Testes
 

@@ -121,7 +121,9 @@ export function Results({ line, onBack, onRemoved }: Props) {
               <h2 id="nearest-title">Ponto monitorado mais próximo</h2>
               {display(closest.stop)}
               <p className="nearest-name">{closest.stop.name}</p>
-              <p>{closest.stop.address ?? 'Endereço indisponível'}</p>
+              {closest.stop.name !== closest.stop.address && (
+                <p>{closest.stop.address ?? 'Endereço indisponível'}</p>
+              )}
               <p className="secondary">
                 Distância aproximada em linha reta: {formatDistance(closest.distance)}
               </p>
@@ -204,7 +206,9 @@ export function Results({ line, onBack, onRemoved }: Props) {
                   {closest?.stop.id === stop.id && (
                     <span className="secondary">Ponto monitorado mais próximo</span>
                   )}
-                  <span className="secondary">{stop.address ?? 'Endereço indisponível'}</span>
+                  {stop.name !== stop.address && (
+                    <span className="secondary">{stop.address ?? 'Endereço indisponível'}</span>
+                  )}
                 </div>
                 {display(stop)}
               </li>

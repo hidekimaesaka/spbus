@@ -74,3 +74,5 @@ A [issue #43](https://github.com/hidekimaesaka/spbus/issues/43) registra o READM
 | DEC-011 | [Deployment Azure F1](architecture/deployment.md) | [#41](https://github.com/hidekimaesaka/spbus/issues/41), [#42](https://github.com/hidekimaesaka/spbus/issues/42) |
 | DEC-012 | [Android APK](../android/README.md) | [#45](https://github.com/hidekimaesaka/spbus/issues/45) |
 | DEC-013 | [Validação do MVP](testing/validation-mvp.md) | [#39](https://github.com/hidekimaesaka/spbus/issues/39) |
+
+| REQ-005 / SPEC-003 | [#47 — Enriquecer endereços de paradas](https://github.com/hidekimaesaka/spbus/issues/47) | [ADR-0006](architecture/adr/0006-gtfs-stop-catalog.md) | Testes stop-catalog.test.ts e smoke 175T-10 |

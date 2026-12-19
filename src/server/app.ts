@@ -8,12 +8,14 @@ import { SptransClient } from './sptrans.js';
 import { ApiError, limited } from './errors.js';
 import { Cache } from './cache.js';
 import { normalizeLines, normalizeStops, normalizePredictions } from './normalization.js';
+import { loadStopCatalog, type StopCatalog } from './stop-catalog.js';
 
 interface AppOptions {
   client?: Pick<SptransClient, 'get'>;
   staticRoot?: string;
   limitPerMinute?: number;
   logger?: boolean;
+  stopCatalog?: StopCatalog;
 }
 
 export async function buildApp(options: AppOptions = {}) {
@@ -44,6 +46,7 @@ export async function buildApp(options: AppOptions = {}) {
       'http_response',
     );
   });
+  const stopCatalog = options.stopCatalog ?? loadStopCatalog();
   const client =
     options.client ??
     new SptransClient({
@@ -131,7 +134,7 @@ export async function buildApp(options: AppOptions = {}) {
         return stopsCache.get(id, async () => ({
           stops: normalizeStops(
             await upstream('/Parada/BuscarParadasPorLinha', { codigoLinha: id }),
-          ),
+          ).map((stop) => stopCatalog.enrichStop(stop)),
           coverage: 'monitored',
           order: 'unknown',
         }));
@@ -140,11 +143,18 @@ export async function buildApp(options: AppOptions = {}) {
         const id = lineId(request.params.lineId);
         return predictionsCache.get(
           id,
-          async () =>
-            normalizePredictions(
+          async () => {
+            const response = normalizePredictions(
               await upstream('/Previsao/Linha', { codigoLinha: id }),
               new Date(),
-            ),
+            );
+            return {
+              ...response,
+              predictions: response.predictions.map((prediction) =>
+                stopCatalog.enrichPrediction(prediction),
+              ),
+            };
+          },
           (previous) => ({ ...previous, stale: true }),
         );
       });

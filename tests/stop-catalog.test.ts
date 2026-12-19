@@ -1,0 +1,96 @@
+import { describe, expect, it } from 'vitest';
+import { StopCatalog, loadStopCatalog } from '../src/server/stop-catalog.js';
+import { buildApp } from '../src/server/app.js';
+import { mergeStops } from '../src/client/route.js';
+import type { Stop, StopPrediction } from '../src/shared/contracts.js';
+
+const stop: Stop = {
+  id: '90015086',
+  name: 'Parada 90015086',
+  address: null,
+  latitude: -23.527738,
+  longitude: -46.631623,
+};
+const prediction: StopPrediction = {
+  stopId: stop.id,
+  name: stop.name,
+  latitude: stop.latitude,
+  longitude: stop.longitude,
+  arrivals: [],
+};
+const catalog = new StopCatalog([['90015086', 'Av. Santos Dumont, 87', -23.527738, -46.631623]]);
+
+describe('GTFS — enriquecimento de paradas monitoradas', () => {
+  it('preenche endereço e nome de fallback somente com ID e localização compatíveis', () => {
+    expect(catalog.enrichStop(stop)).toEqual({
+      ...stop,
+      name: 'Av. Santos Dumont, 87',
+      address: 'Av. Santos Dumont, 87',
+    });
+    expect(catalog.enrichPrediction(prediction)).toEqual({
+      ...prediction,
+      name: 'Av. Santos Dumont, 87',
+      address: 'Av. Santos Dumont, 87',
+    });
+    const mismatch = { ...stop, latitude: -23.6 };
+    expect(catalog.enrichStop(mismatch)).toEqual(mismatch);
+    expect(catalog.enrichStop({ ...stop, id: '1234' }).address).toBeNull();
+    expect(catalog.enrichStop({ ...stop, latitude: null }).address).toBeNull();
+  });
+  it('preserva nome e endereço do Olho Vivo e descarta IDs ambíguos', () => {
+    const current = { ...stop, name: 'Parada Santos Dumont', address: 'Endereço Olho Vivo' };
+    expect(catalog.enrichStop(current)).toEqual(current);
+    expect(
+      catalog.enrichPrediction({ ...prediction, name: 'Nome oficial', address: 'Endereço atual' }),
+    ).toMatchObject({ name: 'Nome oficial', address: 'Endereço atual' });
+    const ambiguous = new StopCatalog([
+      ['90015086', 'Av. Santos Dumont, 87', -23.527738, -46.631623],
+      ['90015086', 'Outro lugar', -23.527738, -46.631623],
+    ]);
+    expect(ambiguous.enrichStop(stop)).toEqual(stop);
+    expect(loadStopCatalog('/nonexistent/spbus-catalog.json').enrichStop(stop)).toEqual(stop);
+  });
+  it('mantém endereço das previsões quando catálogo Olho Vivo está vazio, ou complementa parada existente', () => {
+    const enriched = catalog.enrichPrediction(prediction);
+    expect(mergeStops([], [enriched])[0]).toMatchObject({
+      id: stop.id,
+      address: 'Av. Santos Dumont, 87',
+      name: 'Av. Santos Dumont, 87',
+    });
+    expect(mergeStops([stop], [enriched])[0]).toMatchObject({
+      address: 'Av. Santos Dumont, 87',
+      name: 'Av. Santos Dumont, 87',
+    });
+    expect(mergeStops([{ ...stop, address: 'Original' }], [enriched])[0]?.address).toBe('Original');
+  });
+  it('snapshot real resolve exemplos dos dois sentidos sem alterar previsões', async () => {
+    const rows = [
+      { cp: 90015086, np: '', py: -23.527738, px: -46.631623, vs: [] },
+      { cp: 1502886, np: '', py: -23.627932, px: -46.66177, vs: [] },
+    ];
+    const app = await buildApp({
+      client: {
+        get: async (path, query) =>
+          path.includes('Parada')
+            ? []
+            : { hr: '03:10', ps: query.codigoLinha === '623' ? [rows[0]] : [rows[1]] },
+      },
+      stopCatalog: loadStopCatalog(),
+    });
+    try {
+      for (const [id, address] of [
+        ['623', 'Av. Santos Dumont, 87'],
+        ['33391', 'Av. Washington Luiz, 6372'],
+      ] as const) {
+        const stops = await app.inject('/api/lines/' + id + '/stops');
+        expect(stops.json().stops).toEqual([]);
+        const result = await app.inject('/api/lines/' + id + '/predictions');
+        expect(result.statusCode).toBe(200);
+        expect(result.json().predictions[0]).toMatchObject({ address, arrivals: [] });
+        expect(result.json().predictions).toHaveLength(1);
+      }
+    } finally {
+      await app.close();
+    }
+  });
+});

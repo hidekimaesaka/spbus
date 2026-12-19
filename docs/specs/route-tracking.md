@@ -38,3 +38,6 @@ DES-001, DES-002, DES-003. IDs e limitações em [design review](../design/desig
 
 ## Questões pendentes
 I01 confirmou união por cp e divergência entre ordens. A lista permanece alfabética; não há garantia de sequência de itinerário. Quando np vazio, apresentar “Parada <id>”.
+
+### Complemento cadastral (issue #47)
+Quando ed é ausente ou np é genérico, utilizar stop_name do GTFS oficial somente com correspondência exata do ID e distância cadastral de até 50 m. Preservar dados cadastrais existentes e previsões; manter fallback explícito quando faltar correspondência. A lista mostra uma única vez nome e endereço idênticos. Ver ADR-0006.

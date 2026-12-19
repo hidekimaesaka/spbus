@@ -22,6 +22,7 @@ export interface Arrival {
 export interface StopPrediction {
   stopId: string;
   name: string;
+  address?: string | null;
   latitude: number | null;
   longitude: number | null;
   arrivals: Arrival[];

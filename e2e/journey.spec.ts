@@ -177,3 +177,42 @@ test('TC-UI-03: sugestões roláveis com viewport reduzido e toque', async ({ pa
   await page.getByRole('option', { name: /Destino 10$/ }).tap();
   await expect(page.getByText('Destino 10', { exact: true })).toBeVisible();
 });
+
+test('GTFS: endereço de parada presente apenas nas previsões aparece no resumo e lista', async ({
+  page,
+  context,
+}) => {
+  const address = 'Av. Santos Dumont, 87';
+  await context.grantPermissions(['geolocation']);
+  await context.setGeolocation({ latitude: -23.527738, longitude: -46.631623, accuracy: 20 });
+  await page.route('**/api/lines?*', (route) => route.fulfill({ json: { lines: [line, other] } }));
+  await page.route('**/api/lines/*/stops', (route) =>
+    route.fulfill({ json: { stops: [], coverage: 'monitored', order: 'unknown' } }),
+  );
+  await page.route('**/api/lines/*/predictions', (route) =>
+    route.fulfill({
+      json: {
+        ...response(),
+        predictions: [
+          {
+            stopId: '90015086',
+            name: address,
+            address,
+            latitude: -23.527738,
+            longitude: -46.631623,
+            arrivals: [],
+          },
+        ],
+      },
+    }),
+  );
+  await page.goto('/');
+  await page.getByRole('combobox').fill('175T-10');
+  await page.getByRole('option', { name: /Jabaquara/ }).click();
+  await expect(page.locator('.stop-row')).toContainText(address);
+  await page.getByRole('button', { name: 'Encontrar ponto mais próximo' }).click();
+  const nearest = page.getByRole('region', { name: 'Ponto monitorado mais próximo' });
+  await expect(nearest).toContainText(address);
+  await expect(nearest.getByText(address, { exact: true })).toHaveCount(1);
+  await expect(page.getByText('Endereço indisponível')).toHaveCount(0);
+});
