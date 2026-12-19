@@ -11,6 +11,7 @@ export class Cache<T> {
     private ttl: number,
     private maxEntries = 1000,
     private now = Date.now,
+    private report: (event: 'hit' | 'miss' | 'coalesced' | 'fallback') => void = () => {},
   ) {}
 
   async get(key: string, load: () => Promise<T>, fallback?: (value: T) => T): Promise<T> {
@@ -18,10 +19,17 @@ export class Cache<T> {
     if (entry) {
       this.entries.delete(key);
       this.entries.set(key, entry);
-      if (entry.expires > this.now()) return entry.value;
+      if (entry.expires > this.now()) {
+        this.report('hit');
+        return entry.value;
+      }
     }
     const pending = this.pending.get(key);
-    if (pending) return pending;
+    if (pending) {
+      this.report('coalesced');
+      return pending;
+    }
+    this.report('miss');
     const task = Promise.resolve()
       .then(load)
       .then((value) => {
@@ -32,7 +40,10 @@ export class Cache<T> {
         return value;
       })
       .catch((error: unknown) => {
-        if (entry && fallback) return fallback(entry.value);
+        if (entry && fallback) {
+          this.report('fallback');
+          return fallback(entry.value);
+        }
         throw error;
       })
       .finally(() => this.pending.delete(key));

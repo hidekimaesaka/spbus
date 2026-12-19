@@ -1,37 +1,34 @@
 import { useEffect, useRef, useState } from 'react';
-import type { Line, PredictionsResponse, Stop } from '../shared/contracts.js';
+import type { Line, PredictionsResponse } from '../shared/contracts.js';
 import { displayClock, remainingTime } from '../shared/time.js';
-import { getPredictions, getStops, RequestError } from './api.js';
 import { mergeStops, nextArrival, type RouteStop } from './route.js';
+import { formatDistance, nearestStop, requestLocation, type Location } from './location.js';
+import { useRouteData } from './useRouteData.js';
 
 interface Props {
   line: Line;
   onBack: () => void;
   onRemoved: () => void;
 }
-interface ResultsData {
-  stops: Stop[];
-  predictions: PredictionsResponse | null;
-  stopsFailed: boolean;
-  predictionsFailed: boolean;
-}
 
 export function ArrivalDisplay({
   stop,
   now,
   predictions,
+  failed = false,
 }: {
   stop: RouteStop;
   now: number;
   predictions: PredictionsResponse | null;
+  failed?: boolean;
 }) {
   const generated = predictions?.generatedAt ? Date.parse(predictions.generatedAt) : NaN;
-  if (!Number.isFinite(generated))
-    return <span className="secondary">Sem previsão no momento</span>;
-  if (now - generated > 300_000) {
+  const missing = failed && !predictions ? 'Previsão indisponível' : 'Sem previsão no momento';
+  if (!Number.isFinite(generated)) return <span className="secondary">{missing}</span>;
+  if (now - generated >= 300_000) {
     const arrival = stop.arrivals[0];
     return arrival ? (
-      <div>
+      <div className="arrival">
         <span className="secondary">Previsão antiga</span>
         <span className="absolute-time">{displayClock(arrival.arrivalAt)}</span>
       </div>
@@ -51,59 +48,55 @@ export function ArrivalDisplay({
 }
 
 export function Results({ line, onBack, onRemoved }: Props) {
-  const [data, setData] = useState<ResultsData | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [attempt, setAttempt] = useState(0);
-  const [now, setNow] = useState(Date.now);
+  const { data, now, loading, retrying, retry } = useRouteData(line.id, onRemoved);
+  const [location, setLocation] = useState<Location | null>(null);
+  const [locationState, setLocationState] = useState<'idle' | 'loading' | 'success' | 'error'>(
+    'idle',
+  );
+  const locationAttempt = useRef({ id: 0 });
   const title = useRef<HTMLHeadingElement>(null);
-  const removed = useRef(onRemoved);
-
   useEffect(() => {
     title.current?.focus();
+    const attempt = locationAttempt.current;
+    return () => {
+      attempt.id++;
+    };
   }, []);
-  useEffect(() => {
-    const interval = window.setInterval(() => setNow(Date.now()), 60_000);
-    return () => window.clearInterval(interval);
-  }, []);
-  useEffect(() => {
-    const controller = new AbortController();
-    Promise.allSettled([
-      getStops(line.id, controller.signal),
-      getPredictions(line.id, controller.signal),
-    ]).then(([stops, predictions]) => {
-      if (controller.signal.aborted) return;
-      if (
-        [stops, predictions].some(
-          (result) =>
-            result.status === 'rejected' &&
-            result.reason instanceof RequestError &&
-            result.reason.code === 'LINE_NOT_FOUND',
-        )
-      ) {
-        removed.current();
-        return;
-      }
-      setData({
-        stops: stops.status === 'fulfilled' ? stops.value.stops : [],
-        predictions: predictions.status === 'fulfilled' ? predictions.value : null,
-        stopsFailed: stops.status === 'rejected',
-        predictionsFailed: predictions.status === 'rejected',
-      });
-      setNow(Date.now());
-      setLoading(false);
-    });
-    return () => controller.abort();
-  }, [line.id, attempt]);
 
-  function retry() {
-    setLoading(true);
-    setAttempt((n) => n + 1);
+  function findLocation() {
+    const attempt = ++locationAttempt.current.id;
+    setLocationState('loading');
+    requestLocation().then(
+      (result) => {
+        if (attempt !== locationAttempt.current.id) return;
+        setLocation(result);
+        setLocationState('success');
+      },
+      () => {
+        if (attempt !== locationAttempt.current.id) return;
+        setLocation(null);
+        setLocationState('error');
+      },
+    );
   }
 
-  const stops = mergeStops(data?.stops ?? [], data?.predictions?.predictions ?? []);
-  const failed = !!(data?.stopsFailed || data?.predictionsFailed);
-  const reference = data?.predictions?.generatedAt;
-  const outdated = !!reference && (data.predictions?.stale || now - Date.parse(reference) > 90_000);
+  const stops = mergeStops(data.stops, data.predictions?.predictions ?? []);
+  const closest = location ? nearestStop(location, stops) : null;
+  const failed = data.stopsFailed || data.predictionsFailed;
+  const reference = data.predictions?.generatedAt;
+  const outdated =
+    !!reference &&
+    (data.predictions?.stale || data.predictionsFailed || now - Date.parse(reference) >= 90_000);
+  const recovery = failed || outdated || (!!data.predictions && !reference);
+  const display = (stop: RouteStop) => (
+    <ArrivalDisplay
+      stop={stop}
+      now={now}
+      predictions={data.predictions}
+      failed={data.predictionsFailed}
+    />
+  );
+
   return (
     <main className="results-page">
       <header className="results-header">
@@ -123,11 +116,53 @@ export function Results({ line, onBack, onRemoved }: Props) {
             {line.destination}
             {line.circular ? ' · Circular' : ''}
           </p>
-          {reference && (
+          {closest && (
+            <section className="nearest-summary" aria-labelledby="nearest-title">
+              <h2 id="nearest-title">Ponto monitorado mais próximo</h2>
+              {display(closest.stop)}
+              <p className="nearest-name">{closest.stop.name}</p>
+              <p>{closest.stop.address ?? 'Endereço indisponível'}</p>
+              <p className="secondary">
+                Distância aproximada em linha reta: {formatDistance(closest.distance)}
+              </p>
+            </section>
+          )}
+          <button
+            className="location-action"
+            aria-disabled={locationState === 'loading'}
+            onClick={() => {
+              if (locationState !== 'loading') findLocation();
+            }}
+          >
+            {locationState === 'loading'
+              ? 'Buscando localização…'
+              : location
+                ? 'Atualizar localização'
+                : 'Encontrar ponto mais próximo'}
+          </button>
+          <div role="status" aria-live="polite" className="location-status">
+            {locationState === 'error' && (
+              <p>Não foi possível acessar sua localização. Você pode tentar novamente.</p>
+            )}
+            {locationState === 'success' && location && location.accuracy > 100 && (
+              <p>Sua localização é aproximada.</p>
+            )}
+            {locationState === 'success' && !closest && !loading && (
+              <p>Ponto mais próximo indisponível.</p>
+            )}
+            {closest && (
+              <span className="sr-only">Ponto monitorado mais próximo: {closest.stop.name}.</span>
+            )}
+          </div>
+          {reference ? (
             <p className="secondary">
               {outdated ? 'Dados desatualizados. ' : ''}Última atualização às{' '}
               {displayClock(reference)}
             </p>
+          ) : (
+            data.predictionsLoaded && (
+              <p className="secondary">Horário de atualização indisponível.</p>
+            )
           )}
         </section>
         <section aria-labelledby="stops-title" className="stops-section">
@@ -135,32 +170,43 @@ export function Results({ line, onBack, onRemoved }: Props) {
           <p className="secondary">Previsão de chegada</p>
           <div role="status" aria-live="polite">
             {loading && <p>Buscando horários de chegada…</p>}
-            {!loading && data && !failed && stops.length === 0 && (
+            {!loading && !failed && stops.length === 0 && (
               <p>Esta linha não possui paradas monitoradas disponíveis.</p>
             )}
             {failed && (
               <p>
-                {data?.stopsFailed && data.predictionsFailed
+                {data.stopsFailed && data.predictionsFailed
                   ? 'Não foi possível carregar as paradas e previsões.'
-                  : data?.stopsFailed
+                  : data.stopsFailed
                     ? 'Não foi possível carregar todos os endereços.'
                     : 'Não foi possível carregar as previsões.'}
               </p>
             )}
+            {!failed && outdated && <p>Dados desatualizados. Tente atualizar novamente.</p>}
           </div>
-          {failed && (
-            <button className="secondary-button" onClick={retry} disabled={loading}>
-              Tentar novamente
-            </button>
-          )}
+          <button
+            className="secondary-button refresh-action"
+            aria-disabled={retrying || loading}
+            onClick={() => {
+              if (!retrying && !loading) retry();
+            }}
+          >
+            {retrying ? 'Atualizando…' : recovery ? 'Tentar novamente' : 'Atualizar previsões'}
+          </button>
           <ul className="stop-list">
             {stops.map((stop) => (
-              <li key={stop.id} className="stop-row">
+              <li
+                key={stop.id}
+                className={'stop-row' + (closest?.stop.id === stop.id ? ' nearest-row' : '')}
+              >
                 <div className="stop-info">
                   <strong>{stop.name}</strong>
+                  {closest?.stop.id === stop.id && (
+                    <span className="secondary">Ponto monitorado mais próximo</span>
+                  )}
                   <span className="secondary">{stop.address ?? 'Endereço indisponível'}</span>
                 </div>
-                <ArrivalDisplay stop={stop} now={now} predictions={data?.predictions ?? null} />
+                {display(stop)}
               </li>
             ))}
           </ul>

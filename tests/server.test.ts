@@ -189,3 +189,42 @@ describe('TC-03 / TC-05 — paradas e chegada', () => {
     expect(remainingTime(arrival, Date.parse(arrival) - 30_000)).toBe('Menos de 1 min');
   });
 });
+
+describe('TC-OPS — health e timeout', () => {
+  it('health não consulta upstream e respostas continuam sanitizadas', async () => {
+    const get = vi.fn(async () => {
+      throw new Error('private-token');
+    });
+    const app = await buildApp({ client: { get } });
+    try {
+      const health = await app.inject('/health');
+      expect(health.statusCode).toBe(200);
+      expect(health.json()).toEqual({ status: 'ok' });
+      expect(get).not.toHaveBeenCalled();
+      const invalid = await app.inject('/api/lines?query=175');
+      expect(invalid.body).not.toContain('private-token');
+    } finally {
+      await app.close();
+    }
+  });
+  it('timeout real do transporte é convertido em erro 504 após tentativa limitada', async () => {
+    let calls = 0;
+    const client = new SptransClient({
+      token: 'test-only',
+      timeoutMs: 10,
+      fetch: async (_url, init) => {
+        calls++;
+        return new Promise<Response>((_resolve, reject) =>
+          init?.signal?.addEventListener('abort', () => reject(init.signal?.reason), {
+            once: true,
+          }),
+        );
+      },
+    });
+    await expect(client.get('/Linha/Buscar', {})).rejects.toMatchObject({
+      status: 504,
+      code: 'UPSTREAM_TIMEOUT',
+    });
+    expect(calls).toBe(2);
+  });
+});

@@ -2,7 +2,7 @@
 
 Aplicação web responsiva para consultar a chegada dos ônibus de São Paulo, com foco na acessibilidade e na autonomia de pessoas idosas. O spbus usa a API Olho Vivo da SPTrans para apresentar as previsões de chegada das linhas e identificar o ponto monitorado mais próximo do usuário.
 
-**Situação atual:** fundação, integração, pesquisa, autocomplete, persistência, lista de paradas e cálculo das previsões implementados nas issues #1–#22 e no design system #31. Consulte o GitHub para acompanhar as próximas etapas; atualização periódica, geolocalização e validação de lançamento fazem parte das issues posteriores.
+**Situação atual:** jornada funcional do MVP implementada, com integração real, atualização de previsões e localização opcional. Testes unitários, integração, navegador e preparação do deployment realizados. Consulte o GitHub para acompanhar validação humana e publicação externa.
 
 [Plano de desenvolvimento](docs/plan.md) · [Roadmap](docs/roadmap.md) · [Issues](https://github.com/hidekimaesaka/spbus/issues) · [Milestones](https://github.com/hidekimaesaka/spbus/milestones) · [Penpot](https://design.penpot.app/?screen=workspace&team-id=abd6e11f-0a53-80b6-8009-1e528f244652&file-id=abd6e11f-0a53-80b6-8009-1e541f48d754&page-id=abd6e11f-0a53-80b6-8009-1e541f48d755)
 
@@ -164,7 +164,7 @@ No mobile, o resumo do ponto fica antes da lista. No desktop, quando houver espa
 - Mensagens de estado textuais e anúncios acessíveis.
 - Atualização sem deslocamento do foco ou da rolagem.
 
-A conformidade será verificada automaticamente e manualmente, incluindo testes de usabilidade com pessoas idosas.
+A validação automatizada executada está registrada no relatório de validação. A verificação com leitor de tela real e participantes idosos permanece pendente.
 
 Consulte [design system](docs/design/design-system.md), [acessibilidade](docs/design/accessibility.md) e [revisão de design](docs/design/design-review.md).
 
@@ -370,6 +370,7 @@ Cada spec registra contexto, objetivo, requisitos funcionais e não funcionais, 
 - [Fluxo de dados e contratos](docs/architecture/data-flow.md)
 - [Integrações oficiais](docs/architecture/integrations.md)
 - [Validação da integração](docs/architecture/integration-validation.md)
+- [Deployment e operação](docs/architecture/deployment.md)
 
 ### Architecture Decision Records
 
@@ -384,6 +385,8 @@ Cada spec registra contexto, objetivo, requisitos funcionais e não funcionais, 
 ### Testes
 
 - [Estratégia de testes](docs/testing/test-strategy.md)
+- [Relatório de validação do MVP](docs/testing/validation-mvp.md)
+- [Aplicativo Android e instalação](android/README.md)
 - [Critérios de aceitação transversais](docs/testing/acceptance-criteria.md)
 
 ## Plano de desenvolvimento
@@ -447,11 +450,11 @@ A CI deverá utilizar fixtures sanitizadas e não depender de credenciais reais 
 
 ## Deployment e observabilidade
 
-A opção aprovada é um serviço gerenciado persistente, com frontend e backend publicados juntos, HTTPS, segredos de ambiente e health check local. O provedor e orçamento serão avaliados na [issue #41](https://github.com/hidekimaesaka/spbus/issues/41), antes de criar recursos pagos.
+A opção aprovada é um serviço gerenciado persistente, com frontend e backend publicados juntos, HTTPS, segredos de ambiente e health check local. O responsável autorizou Azure somente sem custos incrementais e sem excluir recursos existentes, na [issue #41](https://github.com/hidekimaesaka/spbus/issues/41).
 
 Logs estruturados deverão permitir acompanhar latência, falhas externas, consultas e cache sem expor tokens, cookies ou coordenadas do usuário. O teste de produção vai confirmar a jornada, recuperação, saúde, frescor dos dados e limites de operação.
 
-Decisão e consequências: [ADR-0005](docs/architecture/adr/0005-deployment.md). Riscos e critérios de saída: [plano](docs/plan.md).
+O [runbook de deployment](docs/architecture/deployment.md) descreve Docker, Azure App Service F1, o smoke local e a recuperação. O piloto Azure tem custo de compute zero e limitações do plano gratuito. Decisão e consequências: [ADR-0005](docs/architecture/adr/0005-deployment.md). Riscos e critérios de saída: [plano](docs/plan.md).
 
 ## Referências
 

@@ -1,4 +1,4 @@
-import Fastify from 'fastify';
+import Fastify, { LogController } from 'fastify';
 import fastifyStatic from '@fastify/static';
 import { resolve } from 'node:path';
 import { existsSync } from 'node:fs';
@@ -13,10 +13,37 @@ interface AppOptions {
   client?: Pick<SptransClient, 'get'>;
   staticRoot?: string;
   limitPerMinute?: number;
+  logger?: boolean;
 }
 
 export async function buildApp(options: AppOptions = {}) {
-  const app = Fastify({ logger: false });
+  const app = Fastify({
+    logger: options.logger ?? false,
+    logController: new LogController({ disableRequestLogging: true }),
+    trustProxy: process.env.TRUST_PROXY
+      ? process.env.TRUST_PROXY.split(',').map((value) => value.trim())
+      : false,
+  });
+  app.addHook('onRequest', async (_request, reply) => {
+    reply.header('X-Content-Type-Options', 'nosniff');
+    reply.header('Referrer-Policy', 'no-referrer');
+    reply.header('Permissions-Policy', 'geolocation=(self)');
+    reply.header(
+      'Content-Security-Policy',
+      "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+    );
+  });
+  app.get('/health', async () => ({ status: 'ok' }));
+  app.addHook('onResponse', async (request, reply) => {
+    request.log.info(
+      {
+        route: request.routeOptions.url ?? 'unknown',
+        status: reply.statusCode,
+        durationMs: Math.round(reply.elapsedTime),
+      },
+      'http_response',
+    );
+  });
   const client =
     options.client ??
     new SptransClient({
@@ -25,9 +52,31 @@ export async function buildApp(options: AppOptions = {}) {
       maxPerMinute: Number(process.env.SPTRANS_MAX_PER_MINUTE ?? 120),
       timeoutMs: Number(process.env.SPTRANS_TIMEOUT_MS ?? 8000),
     });
-  const linesCache = new Cache<LinesResponse>(600_000);
-  const stopsCache = new Cache<StopsResponse>(86_400_000);
-  const predictionsCache = new Cache<PredictionsResponse>(20_000);
+  const cache = <T>(name: string, ttl: number) =>
+    new Cache<T>(ttl, 1000, Date.now, (event) =>
+      app.log.info({ cache: name, event }, 'cache_access'),
+    );
+  const linesCache = cache<LinesResponse>('lines', 600_000);
+  const stopsCache = cache<StopsResponse>('stops', 86_400_000);
+  const predictionsCache = cache<PredictionsResponse>('predictions', 20_000);
+  async function upstream(path: string, params: Record<string, string>) {
+    const started = Date.now();
+    try {
+      const response = await client.get(path, params);
+      app.log.info({ operation: path, durationMs: Date.now() - started }, 'upstream_success');
+      return response;
+    } catch (error) {
+      app.log.warn(
+        {
+          operation: path,
+          durationMs: Date.now() - started,
+          code: error instanceof ApiError ? error.code : 'UPSTREAM_ERROR',
+        },
+        'upstream_error',
+      );
+      throw error;
+    }
+  }
   const ipRequests = new Map<string, { start: number; count: number }>();
   const limit = options.limitPerMinute ?? Number(process.env.API_LIMIT_PER_MINUTE ?? 60);
 
@@ -36,13 +85,15 @@ export async function buildApp(options: AppOptions = {}) {
       error instanceof ApiError
         ? error
         : new ApiError(500, 'INTERNAL_ERROR', 'Não foi possível concluir a consulta.');
+    app.log.warn({ code: known.code, status: known.status }, 'request_error');
     if (known.status === 429) reply.header('Retry-After', '60');
     return reply.status(known.status).send({ error: { code: known.code, message: known.message } });
   });
 
   app.register(
     async (api) => {
-      api.addHook('onRequest', async (request) => {
+      api.addHook('onRequest', async (request, reply) => {
+        reply.header('Cache-Control', 'no-store');
         const now = Date.now();
         for (const [ip, window] of ipRequests)
           if (now - window.start >= 60_000) ipRequests.delete(ip);
@@ -66,7 +117,7 @@ export async function buildApp(options: AppOptions = {}) {
           const upstreamQuery = /^[A-Z0-9]{4}\d{2}$/.test(query)
             ? query.slice(0, 4) + '-' + query.slice(4)
             : query;
-          const data = await client.get('/Linha/Buscar', { termosBusca: upstreamQuery });
+          const data = await upstream('/Linha/Buscar', { termosBusca: upstreamQuery });
           return { lines: normalizeLines(data, query) };
         });
       });
@@ -79,7 +130,7 @@ export async function buildApp(options: AppOptions = {}) {
         const id = lineId(request.params.lineId);
         return stopsCache.get(id, async () => ({
           stops: normalizeStops(
-            await client.get('/Parada/BuscarParadasPorLinha', { codigoLinha: id }),
+            await upstream('/Parada/BuscarParadasPorLinha', { codigoLinha: id }),
           ),
           coverage: 'monitored',
           order: 'unknown',
@@ -91,7 +142,7 @@ export async function buildApp(options: AppOptions = {}) {
           id,
           async () =>
             normalizePredictions(
-              await client.get('/Previsao/Linha', { codigoLinha: id }),
+              await upstream('/Previsao/Linha', { codigoLinha: id }),
               new Date(),
             ),
           (previous) => ({ ...previous, stale: true }),
