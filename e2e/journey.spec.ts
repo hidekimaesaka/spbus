@@ -41,7 +41,7 @@ async function mockApi(page: Page) {
         })
       : route.fulfill({ json: { lines: [line, other] } }),
   );
-  await page.route('**/api/lines/*/stops', (route) =>
+  await page.route('**/api/lines/*/stops?*', (route) =>
     route.fulfill({ json: { stops, coverage: 'monitored', order: 'unknown' } }),
   );
   await page.route('**/api/lines/*/predictions', (route) => {
@@ -161,7 +161,7 @@ test('TC-UI-03: sugestões roláveis com viewport reduzido e toque', async ({ pa
       },
     }),
   );
-  await page.route('**/api/lines/*/stops', (route) =>
+  await page.route('**/api/lines/*/stops?*', (route) =>
     route.fulfill({ json: { stops, coverage: 'monitored', order: 'unknown' } }),
   );
   await page.route('**/api/lines/*/predictions', (route) => route.fulfill({ json: response() }));
@@ -186,7 +186,7 @@ test('GTFS: endereço de parada presente apenas nas previsões aparece no resumo
   await context.grantPermissions(['geolocation']);
   await context.setGeolocation({ latitude: -23.527738, longitude: -46.631623, accuracy: 20 });
   await page.route('**/api/lines?*', (route) => route.fulfill({ json: { lines: [line, other] } }));
-  await page.route('**/api/lines/*/stops', (route) =>
+  await page.route('**/api/lines/*/stops?*', (route) =>
     route.fulfill({ json: { stops: [], coverage: 'monitored', order: 'unknown' } }),
   );
   await page.route('**/api/lines/*/predictions', (route) =>
@@ -215,4 +215,35 @@ test('GTFS: endereço de parada presente apenas nas previsões aparece no resumo
   await expect(nearest).toContainText(address);
   await expect(nearest.getByText(address, { exact: true })).toHaveCount(1);
   await expect(page.getByText('Endereço indisponível')).toHaveCount(0);
+});
+
+test('TC-04-01/03: ponto físico mais próximo do sentido, mesmo sem previsão', async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(['geolocation']);
+  await context.setGeolocation({ latitude: -23.56, longitude: -46.64, accuracy: 10 });
+  await page.route('**/api/lines?*', (route) => route.fulfill({ json: { lines: [line, other] } }));
+  await page.route('**/api/lines/*/stops?*', (route) =>
+    route.fulfill({ json: { stops, coverage: 'scheduled', order: 'unknown' } }),
+  );
+  await page.route('**/api/lines/*/predictions', (route) => route.fulfill({ json: response() }));
+  await page.goto('/');
+  await select(page);
+  await page.getByRole('button', { name: 'Encontrar ponto mais próximo' }).click();
+  const nearest = page.getByRole('region', { name: 'Ponto mais próximo' });
+  await expect(nearest).toContainText('Parada Beta');
+  await expect(nearest).toContainText('Sem previsão no momento');
+  await expect(nearest).toContainText('Menos de 10 m');
+  expect(
+    (
+      await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+        .analyze()
+    ).violations,
+  ).toEqual([]);
+  await context.setGeolocation({ latitude: -23.55, longitude: -46.63, accuracy: 10 });
+  await page.getByRole('button', { name: 'Atualizar localização' }).click();
+  await expect(nearest).toContainText('Parada Alfa');
+  await expect(nearest).toContainText('6 min');
 });

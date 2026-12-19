@@ -185,3 +185,5 @@ O [README](../README.md) apresenta a visão geral e o índice documental. O [roa
 - DEC-013: o responsável informou que providenciará usuário idoso para validação. O APK e o piloto são entregues para esse teste; #39 aguarda evidência humana e #42 aguarda o gate de produção conforme dependência. Não considerar validação realizada antes da sessão e registro dos resultados.
 
 - DEC-014: após identificação de endereços ausentes, o responsável solicitou a integração complementar gratuita de cadastro GTFS para paradas monitoradas. [Issue #47](https://github.com/hidekimaesaka/spbus/issues/47), [ADR-0006](architecture/adr/0006-gtfs-stop-catalog.md).
+
+- DEC-015: após relato de ponto mais próximo incorreto, o responsável confirmou a seleção da parada física mais próxima atendida pela linha e sentido, mesmo sem ETA. A cobertura passa a incluir as paradas GTFS do sentido quando há correspondência inequívoca. [Issue #28](https://github.com/hidekimaesaka/spbus/issues/28), [ADR-0006](architecture/adr/0006-gtfs-stop-catalog.md).

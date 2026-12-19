@@ -3,6 +3,7 @@ import type {
   LinesResponse,
   PredictionsResponse,
   StopsResponse,
+  Line,
 } from '../shared/contracts.js';
 
 export class RequestError extends Error {
@@ -29,7 +30,13 @@ async function request<T>(path: string, signal?: AbortSignal): Promise<T> {
 }
 export const searchLines = (query: string, signal?: AbortSignal) =>
   request<LinesResponse>('/api/lines?query=' + encodeURIComponent(query), signal);
-export const getStops = (id: string, signal?: AbortSignal) =>
-  request<StopsResponse>('/api/lines/' + encodeURIComponent(id) + '/stops', signal);
+export const getStops = (line: Pick<Line, 'id' | 'code' | 'destination'>, signal?: AbortSignal) =>
+  request<StopsResponse>(
+    '/api/lines/' +
+      encodeURIComponent(line.id) +
+      '/stops?' +
+      new URLSearchParams({ code: line.code, destination: line.destination }),
+    signal,
+  );
 export const getPredictions = (id: string, signal?: AbortSignal) =>
   request<PredictionsResponse>('/api/lines/' + encodeURIComponent(id) + '/predictions', signal);

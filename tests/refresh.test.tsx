@@ -45,7 +45,7 @@ describe('TC-05 — atualização e recuperação', () => {
     let fail = false;
     vi.spyOn(document, 'hidden', 'get').mockImplementation(() => hidden);
     const fetchMock = vi.fn(async (url: string) =>
-      url.endsWith('/stops')
+      url.includes('/stops?')
         ? new Response(JSON.stringify(stops))
         : fail
           ? new Response('{}', { status: 503 })
@@ -90,7 +90,7 @@ describe('TC-05 — atualização e recuperação', () => {
       'fetch',
       vi.fn(
         async (url: string) =>
-          new Response(JSON.stringify(url.endsWith('/stops') ? stops : payload(time))),
+          new Response(JSON.stringify(url.includes('/stops?') ? stops : payload(time))),
       ),
     );
     render(<Results line={line} onBack={() => {}} onRemoved={() => {}} />);
@@ -129,7 +129,7 @@ describe('TC-05 — atualização e recuperação', () => {
         async (url: string) =>
           new Response(
             JSON.stringify(
-              url.endsWith('/stops') ? stops : { ...payload(Date.now()), predictions: [] },
+              url.includes('/stops?') ? stops : { ...payload(Date.now()), predictions: [] },
             ),
           ),
       ),

@@ -48,7 +48,7 @@ export function ArrivalDisplay({
 }
 
 export function Results({ line, onBack, onRemoved }: Props) {
-  const { data, now, loading, retrying, retry } = useRouteData(line.id, onRemoved);
+  const { data, now, loading, retrying, retry } = useRouteData(line, onRemoved);
   const [location, setLocation] = useState<Location | null>(null);
   const [locationState, setLocationState] = useState<'idle' | 'loading' | 'success' | 'error'>(
     'idle',
@@ -81,7 +81,9 @@ export function Results({ line, onBack, onRemoved }: Props) {
   }
 
   const stops = mergeStops(data.stops, data.predictions?.predictions ?? []);
-  const closest = location ? nearestStop(location, stops) : null;
+  const closest = location && data.stopsLoaded ? nearestStop(location, stops) : null;
+  const fullCoverage = data.coverage === 'scheduled';
+  const nearestLabel = fullCoverage ? 'Ponto mais próximo' : 'Ponto monitorado mais próximo';
   const failed = data.stopsFailed || data.predictionsFailed;
   const reference = data.predictions?.generatedAt;
   const outdated =
@@ -118,7 +120,7 @@ export function Results({ line, onBack, onRemoved }: Props) {
           </p>
           {closest && (
             <section className="nearest-summary" aria-labelledby="nearest-title">
-              <h2 id="nearest-title">Ponto monitorado mais próximo</h2>
+              <h2 id="nearest-title">{nearestLabel}</h2>
               {display(closest.stop)}
               <p className="nearest-name">{closest.stop.name}</p>
               {closest.stop.name !== closest.stop.address && (
@@ -153,7 +155,9 @@ export function Results({ line, onBack, onRemoved }: Props) {
               <p>Ponto mais próximo indisponível.</p>
             )}
             {closest && (
-              <span className="sr-only">Ponto monitorado mais próximo: {closest.stop.name}.</span>
+              <span className="sr-only">
+                {nearestLabel}: {closest.stop.name}.
+              </span>
             )}
           </div>
           {reference ? (
@@ -168,8 +172,15 @@ export function Results({ line, onBack, onRemoved }: Props) {
           )}
         </section>
         <section aria-labelledby="stops-title" className="stops-section">
-          <h2 id="stops-title">Paradas monitoradas</h2>
-          <p className="secondary">Previsão de chegada</p>
+          <h2 id="stops-title">{fullCoverage ? 'Paradas da linha' : 'Paradas monitoradas'}</h2>
+          <p className="secondary">
+            {fullCoverage ? 'Previsões disponíveis nos pontos monitorados' : 'Previsão de chegada'}
+          </p>
+          {!fullCoverage && !loading && (
+            <p className="secondary">
+              Cobertura parcial: outras paradas podem estar mais próximas.
+            </p>
+          )}
           <div role="status" aria-live="polite">
             {loading && <p>Buscando horários de chegada…</p>}
             {!loading && !failed && stops.length === 0 && (
@@ -204,7 +215,7 @@ export function Results({ line, onBack, onRemoved }: Props) {
                 <div className="stop-info">
                   <strong>{stop.name}</strong>
                   {closest?.stop.id === stop.id && (
-                    <span className="secondary">Ponto monitorado mais próximo</span>
+                    <span className="secondary">{nearestLabel}</span>
                   )}
                   {stop.name !== stop.address && (
                     <span className="secondary">{stop.address ?? 'Endereço indisponível'}</span>

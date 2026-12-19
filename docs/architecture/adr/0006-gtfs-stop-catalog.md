@@ -10,3 +10,9 @@ Decisão: manter Olho Vivo para previsões e seleção do conjunto de paradas mo
 O snapshot de 1,4 MB é versionado em data/sptrans-stops.json com hash de origem, data e URL. Atualização deliberada e gratuita: executar python3 scripts/update-stop-catalog.py, validar diff e amostra, publicar com CI. Pode usar --zip para reproduzir a importação de um arquivo oficial previamente baixado. Arquivo ausente ou inválido não impede consultas do Olho Vivo. Não há serviço adicional, chave extra nem requisições GTFS por usuário. A data do snapshot limita a atualidade cadastral; revalidar antes de atualizações.
 
 Referência oficial: [área de desenvolvedores SPTrans](https://www.sptrans.com.br/desenvolvedores/) e [feed GTFS](https://www.sptrans.com.br/umbraco/Surface/PerfilDesenvolvedor/BaixarGTFS?memberName=sptrans).
+
+## DEC-015 — Cobertura de paradas físicas (#28)
+
+Em 19/12/2026 o responsável confirmou que o destaque deve identificar a parada física mais próxima que atende à linha e ao sentido escolhidos, mesmo sem previsão. A amostra 175T-10 Jabaquara tinha 57 paradas GTFS e 20 Olho Vivo; Santana tinha 51 e 17, respectivamente. Todos os IDs monitorados da amostra pertencem ao cadastro do sentido. Esta decisão amplia o conjunto de candidatos anteriormente limitado na DEC-014.
+
+O snapshot inclui as associações de trips.txt e stop_times.txt, agrupadas por código, sentido GTFS e destino. O servidor identifica o conjunto pelo código exato e destino normalizado (caixa, acentos e pontuação), exclui correspondências ambíguas ou incompletas e preserva a alternativa monitorada com aviso explícito. Previsões permanecem exclusivamente Olho Vivo; uma parada cadastrada sem ETA continua elegível. A união com previsões usa o ID da parada. Cada solicitação voluntária de localização solicita uma posição atual (maximumAge 0), mantida somente em memória no navegador.

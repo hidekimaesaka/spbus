@@ -32,11 +32,11 @@ A principal necessidade é responder rapidamente à pergunta **quanto tempo falt
 
 O público prioritário são pessoas idosas, que devem conseguir fazer a consulta sem assistência, com uma interface de alto contraste, textos legíveis, poucas ações e informação direta. A aplicação funciona em navegadores mobile e desktop, em português brasileiro.
 
-O MVP contempla a pesquisa por código completo ou parcial, escolha do sentido, lista de paradas monitoradas, endereços disponíveis, previsões de chegada, localização opcional, distância aproximada e restauração da última linha selecionada.
+O MVP contempla a pesquisa por código completo ou parcial, escolha do sentido, lista de paradas do sentido, endereços disponíveis, previsões de chegada, localização opcional, distância aproximada e restauração da última linha selecionada.
 
 Login, cadastro, perfis, menus complexos, onboarding obrigatório, mapas, roteamento a pé, planejamento de viagens e cálculo próprio de previsões estão fora do escopo inicial.
 
-A cobertura do Olho Vivo é uma limitação do produto. A documentação da categoria de paradas se refere aos corredores monitorados. A interface deve comunicar essa restrição e identificar a parada destacada como “Ponto monitorado mais próximo”. O cadastro GTFS oficial complementa nomes e endereços de paradas monitoradas, após validação do identificador e proximidade das coordenadas ([ADR-0006](docs/architecture/adr/0006-gtfs-stop-catalog.md)). O Olho Vivo continua como fonte de previsão e do conjunto de paradas exibidas.
+O GTFS oficial fornece as paradas físicas do sentido escolhido quando código e destino têm correspondência inequívoca. O Olho Vivo fornece previsões, restritas aos pontos monitorados, e complementa a lista com pontos previstos. Ausência de correspondência GTFS implica cobertura parcial explícita, com o rótulo “Ponto monitorado mais próximo”. Consulte [ADR-0006](docs/architecture/adr/0006-gtfs-stop-catalog.md).
 
 Documentos de referência: [visão](docs/product/vision.md), [requisitos](docs/product/requirements.md), [jornadas](docs/product/user-journeys.md) e [ADR-0002](docs/architecture/adr/0002-transit-data-sources.md).
 
@@ -76,7 +76,7 @@ Exemplo ilustrativo de conteúdo:
 175T-10
 Sentido Metrô Santana
 
-Ponto monitorado mais próximo
+Ponto mais próximo
 6 min
 Chegada prevista às 14:36
 Av. Imirim, 2135
@@ -112,10 +112,10 @@ Cada requisito possui um identificador estável e uma especificação canônica.
 | REQ-001 | Pesquisar linha por código completo ou parcial | [SPEC-001](docs/specs/line-search.md) |
 | REQ-002 | Exibir sugestões com destino e sentido | [SPEC-002](docs/specs/autocomplete.md) |
 | REQ-003 | Selecionar o sentido diretamente | [SPEC-002](docs/specs/autocomplete.md) |
-| REQ-004 | Listar as paradas monitoradas | [SPEC-003](docs/specs/route-tracking.md) |
+| REQ-004 | Listar as paradas do sentido | [SPEC-003](docs/specs/route-tracking.md) |
 | REQ-005 | Apresentar endereços disponíveis | [SPEC-003](docs/specs/route-tracking.md) |
 | REQ-006 | Exibir minutos restantes e horário previsto | [SPEC-005](docs/specs/arrival-predictions.md) |
-| REQ-007 | Encontrar a parada monitorada mais próxima | [SPEC-004](docs/specs/nearest-stop.md) |
+| REQ-007 | Encontrar a parada física mais próxima do sentido | [SPEC-004](docs/specs/nearest-stop.md) |
 | REQ-008 | Exibir distância aproximada em linha reta | [SPEC-004](docs/specs/nearest-stop.md) |
 | REQ-009 | Atualizar previsões automaticamente | [SPEC-005](docs/specs/arrival-predictions.md) |
 | REQ-010 | Indicar atualização dos dados | [SPEC-005](docs/specs/arrival-predictions.md) |
@@ -260,7 +260,7 @@ Os tempos são normalizados em `America/Sao_Paulo`, considerando a referência d
 
 ## Geolocalização e privacidade
 
-A localização é solicitada por ação contextual depois de escolher a linha. O cálculo de Haversine compara a localização do dispositivo com as coordenadas válidas das paradas monitoradas daquele sentido. O resultado indica distância aproximada em linha reta, em metros ou quilômetros.
+A localização é solicitada por ação contextual depois de escolher a linha. O cálculo de Haversine compara a localização do dispositivo com as coordenadas válidas das paradas cadastradas daquele sentido. O resultado indica distância aproximada em linha reta, em metros ou quilômetros.
 
 A localização fica somente em memória no navegador. A consulta continua disponível se a permissão for negada, se o dispositivo não fornecer coordenadas ou se a precisão for insuficiente. A última seleção é armazenada localmente com versão do formato que permite validação e recuperação.
 

@@ -56,7 +56,7 @@ export function requestLocation(): Promise<Location> {
         });
       },
       () => reject(new Error('Não foi possível acessar sua localização.')),
-      { enableHighAccuracy: true, timeout: 10_000, maximumAge: 60_000 },
+      { enableHighAccuracy: true, timeout: 10_000, maximumAge: 0 },
     );
   });
 }

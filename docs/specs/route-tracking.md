@@ -4,10 +4,10 @@
 Produto spbus, requisitos REQ-003, REQ-004, REQ-005, REQ-013, REQ-014. Ver [requisitos](../product/requirements.md).
 
 ## Objetivo
-Exibir linha, sentido e paradas monitoradas com previsões quando disponíveis.
+Exibir linha, sentido e paradas cadastradas do sentido com previsões quando disponíveis.
 
 ## Requisitos funcionais e regras de negócio
-Carregar paradas e previsões em paralelo; associar por cp; manter paradas sem previsão, incluir parada prevista ausente do catálogo com campos conhecidos e sem inventar endereço; deduplicar por cp. Ordenar alfabeticamente por nome e id até comprovar ordem de itinerário. Nome da lista Paradas monitoradas; usar trajetória vertical somente se ordem comprovada. Endereço indisponível com fallback de nome.
+Carregar paradas GTFS do código e destino selecionados e previsões Olho Vivo em paralelo; se não houver correspondência única e completa, consultar catálogo Olho Vivo e explicitar cobertura parcial; associar por cp; manter paradas sem previsão, incluir parada prevista ausente do catálogo com campos conhecidos e sem inventar endereço; deduplicar por cp. Ordenar alfabeticamente por nome e id até comprovar ordem de itinerário. Nome da lista Paradas da linha quando GTFS identificado, Paradas monitoradas no fallback; usar trajetória vertical somente se ordem comprovada. Endereço indisponível com fallback de nome.
 
 ## Requisitos não funcionais
 Layout responsivo; dados longos quebram linha, foco título ao selecionar, ação Voltar/Pesquisar outra linha. Aplicam-se [acessibilidade](../design/accessibility.md), [contratos](../architecture/data-flow.md) e estratégia de testes.
@@ -25,7 +25,7 @@ Parada sem endereço, coordenada inválida, duplicado, ausência de previsão, c
 
 | ID | Given | When | Then |
 |---|---|---|---|
-| AC-03-01 | linha e sentido selecionados | resposta válida | mostrar código, destino e paradas monitoradas |
+| AC-03-01 | linha e sentido selecionados | resposta válida | mostrar código, destino e paradas cadastradas do sentido ou cobertura monitorada explícita |
 | AC-03-02 | parada sem ETA ou endereço | renderizar | parada permanece visível com ausência explicitada |
 | AC-03-03 | ordem não comprovada | renderizar | lista alfabética sem sugerir ordem de trajeto |
 | AC-03-04 | falha parcial | receber um dos conjuntos | mostrar dados disponíveis com aviso de falha |
