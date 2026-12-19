@@ -12,7 +12,7 @@ Em Linux com Docker e OpenSSL, execute a partir do repositório:
 android/build-apk.sh
 ```
 
-O script usa Gradle 8.11.1/JDK 17, SDK 35 e AGP 8.9.2. O pacote instalado é br.com.spbus, versão inicial 0.1.0. O APK assinado para teste direto fica em android/output/spbus.apk, acompanhado de SHA-256. A assinatura local fica em ~/.local/share/spbus/signing, com senha e chave privadas fora do Git. Preserve a chave para futuras atualizações do mesmo aplicativo. O script verifica assinatura e alinhamento.
+O script usa Gradle 8.11.1/JDK 17, SDK 36 e AGP 8.10.1. O pacote instalado é br.com.spbus, versão 0.1.1 (versionCode 2). O APK assinado para teste direto fica em android/output/spbus.apk, acompanhado de SHA-256. A assinatura local fica em ~/.local/share/spbus/signing, com senha e chave privadas fora do Git. Preserve a chave para futuras atualizações do mesmo aplicativo. O script também gera android/output/spbus.aab, assinado com a mesma chave, e verifica a assinatura do AAB e o alinhamento do APK.
 
 ## Instalação no telefone
 
@@ -21,6 +21,6 @@ O script usa Gradle 8.11.1/JDK 17, SDK 35 e AGP 8.9.2. O pacote instalado é br.
 3. Abra spbus e pesquise a linha. Para ativar o ponto próximo, escolha a ação de localização e permita durante o uso. A permissão pode ser negada e a consulta continua funcional.
 4. Execute o roteiro de [validação com o usuário](../docs/testing/validation-mvp.md) e registre resultados na issue #39. Verifique também a experiência com TalkBack, a permissão negada e o estado de falha de rede.
 
-O APK é destinado à validação do MVP e requer internet. O App Service F1 é um ambiente de piloto com limites de franquia e pode adormecer. Não há distribuição pela Play Store neste escopo.
+O APK é destinado à validação do MVP e requer internet. O App Service F1 é um ambiente de piloto com limites de franquia e pode adormecer. A distribuição por teste interno da Play Store foi autorizada na issue #49 para viabilizar a validação com o participante. A produção pública continua condicionada às issues #39 e #42.
 
 Referência: [Android WebView e geolocalização](https://developer.android.com/develop/ui/views/layout/webapps/managing-webview).

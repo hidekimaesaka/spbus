@@ -6,7 +6,7 @@ RUN mkdir -p /opt/android-sdk/cmdline-tools && curl -fsSL https://dl.google.com/
     && unzip -q /tmp/android-tools.zip -d /tmp/android-tools \
     && mv /tmp/android-tools/cmdline-tools /opt/android-sdk/cmdline-tools/latest \
     && yes | /opt/android-sdk/cmdline-tools/latest/bin/sdkmanager --licenses >/dev/null \
-    && /opt/android-sdk/cmdline-tools/latest/bin/sdkmanager "platforms;android-35" "build-tools;35.0.0" \
+    && /opt/android-sdk/cmdline-tools/latest/bin/sdkmanager "platforms;android-36" "build-tools;35.0.0" \
     && chmod -R a+rX /opt/android-sdk
 ENV PATH="/opt/android-sdk/cmdline-tools/latest/bin:/opt/android-sdk/build-tools/35.0.0:$PATH"
 WORKDIR /workspace
