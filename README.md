@@ -2,7 +2,9 @@
 
 Aplicação web responsiva para consultar a chegada dos ônibus de São Paulo, com foco na acessibilidade e na autonomia de pessoas idosas. O spbus usa a API Olho Vivo da SPTrans para apresentar as previsões de chegada das linhas e identificar o ponto monitorado mais próximo do usuário.
 
-**Situação atual:** jornada funcional do MVP implementada, com integração real, atualização de previsões e localização opcional. Testes unitários, integração, navegador e preparação do deployment realizados. Consulte o GitHub para acompanhar validação humana e publicação externa.
+**Situação atual:** jornada funcional do MVP implementada e piloto HTTPS publicado no Azure App Service F1 Free. APK Android assinado disponível para validação com usuário. Testes unitários, integração e navegador passaram; validação humana e gate de produção permanecem abertos.
+
+[**Abrir piloto web**](https://spbus-hidekimsk.azurewebsites.net/) · [**Baixar APK Android**](https://github.com/hidekimaesaka/spbus/releases/download/v0.1.0-pilot/spbus.apk) · [Release](https://github.com/hidekimaesaka/spbus/releases/tag/v0.1.0-pilot)
 
 [Plano de desenvolvimento](docs/plan.md) · [Roadmap](docs/roadmap.md) · [Issues](https://github.com/hidekimaesaka/spbus/issues) · [Milestones](https://github.com/hidekimaesaka/spbus/milestones) · [Penpot](https://design.penpot.app/?screen=workspace&team-id=abd6e11f-0a53-80b6-8009-1e528f244652&file-id=abd6e11f-0a53-80b6-8009-1e541f48d754&page-id=abd6e11f-0a53-80b6-8009-1e541f48d755)
 

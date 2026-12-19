@@ -16,7 +16,7 @@ O script usa Gradle 8.11.1/JDK 17, SDK 35 e AGP 8.9.2. O pacote instalado é br.
 
 ## Instalação no telefone
 
-1. Baixe spbus.apk na release do GitHub ou transfira o arquivo local ao celular.
+1. [Baixe spbus.apk](https://github.com/hidekimaesaka/spbus/releases/download/v0.1.0-pilot/spbus.apk) na [release v0.1.0-pilot](https://github.com/hidekimaesaka/spbus/releases/tag/v0.1.0-pilot) ou transfira o arquivo local ao celular.
 2. Abra o arquivo no Android e permita instalação a partir do aplicativo usado para abrir o APK, quando solicitado.
 3. Abra spbus e pesquise a linha. Para ativar o ponto próximo, escolha a ação de localização e permita durante o uso. A permissão pode ser negada e a consulta continua funcional.
 4. Execute o roteiro de [validação com o usuário](../docs/testing/validation-mvp.md) e registre resultados na issue #39. Verifique também a experiência com TalkBack, a permissão negada e o estado de falha de rede.

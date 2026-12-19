@@ -99,10 +99,25 @@ Docker usado localmente com limite de 0,5 CPU e 512 MiB. Runtime UID 1000. Medid
 
 Memória observada 33,01 MiB / 512 MiB, CPU 0,04% na amostra. Logs continham eventos de cache, upstream e HTTP; verificação de ausência de token e cookie passou. O container de ensaio foi encerrado. Este ensaio local não equivale a uma validação de produção. Uma versão anterior funcional de produção ainda não existe, portanto rollback efetivo na hospedagem permanece a verificar no primeiro release subsequente.
 
+## Evidências do piloto Azure — 19/12/2026
+
+Deploy ZIP concluído no Azure a partir do commit `88ffa7713b24757a8537046c6277391fe283a725` (PR #46), deployment status ID `5e0bc0dc-4d89-48ab-9ee4-fab8ef4d1f39`. O estado do web app é Running/Normal, HTTPS only. HTTP redireciona 301 para HTTPS. O SKU após deploy foi confirmado novamente como F1/Free, capacidade 1; o grupo spbus possui apenas o plano e o app novo.
+
+| Consulta HTTPS real | HTTP | Latência pontual | Resultado |
+|---|---:|---:|---|
+| /health | 200 | 382 ms | status ok |
+| / | 200 | 380 ms | HTML |
+| /api/lines?query=175T | 200 | 3.501 ms | 2 sentidos |
+| Repetição da busca | 200 | 429 ms | 2 sentidos |
+| /api/lines/623/stops | 200 | 600 ms | 0 paradas no catálogo |
+| /api/lines/623/predictions | 200 | 613 ms | 20 paradas, hr 03:02 BRT, stale false |
+
+Smoke no Chromium mobile emulado acessando a origem HTTPS real: busca 175T, seleção do destino Jabaquara, lista carregada, localização emulada no ponto e destaque “Ponto monitorado mais próximo”, distância menor que 10 m, sem overflow horizontal. Não houve previsão de veículo naquele horário; estado Sem previsão no momento apresentado. O APK assinado foi publicado na [release v0.1.0-pilot](https://github.com/hidekimaesaka/spbus/releases/tag/v0.1.0-pilot). A validação em telefone físico e com participante depende da sessão de teste do responsável.
+
 ## Checklist para #42
 
 - [ ] Participantes idosos e leitor de tela real validados na issue #39 ou revisão explícita do escopo pelo responsável.
-- [ ] Endpoint Azure HTTPS público e release identificado, no SKU F1 aprovado.
-- [ ] Smoke da jornada em mobile/desktop usando dados reais.
-- [ ] Medir saúde, latência, frescor, cache, falhas e custo do ambiente contratado.
-- [ ] Registrar estratégia e teste de recuperação/rollback no ambiente real.
+- [x] Endpoint Azure HTTPS público e release identificado, no SKU F1 aprovado.
+- [x] Smoke da jornada e da API usando dados reais, viewport mobile emulado, testes desktop com fixtures.
+- [x] Saúde, latência, frescor e cache amostrados e SKU F1 Free confirmado; falhas exercitadas localmente. Sem teste agressivo de quota.
+- [ ] Registrar teste de recuperação/rollback de uma versão anterior de produção no ambiente real; primeiro piloto publicado, estratégia documentada.
