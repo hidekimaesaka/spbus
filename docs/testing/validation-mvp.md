@@ -15,6 +15,12 @@ Data: 19/12/2026. Escopo: issues #23–#42 e comportamento integrado.
 
 A emulação de viewport pequeno e seleção por toque verifica comportamento de rolagem quando o espaço diminui. Não substitui validação física com teclado virtual e leitor de tela em dispositivo real.
 
+## Reteste da revisão 60486ad — 19/12/2026
+
+- Typecheck, lint, formatação e build aprovados; 26 testes Vitest, nove Playwright aprovados e um skip desktop intencional (teclado virtual mobile). Axe, teclado, reflow e texto a 200% passaram nos dois projetos Chromium.
+- Orca 50.3 com AT-SPI2 2.60.4, Chromium desktop e Ubuntu 26.04.1: ensaio com paradas e linha simuladas. O registro de saída de voz confirmou “Número da linha”, papel de combobox editável, ambas as opções com código e destino ao usar as setas, título 175T-10 após Enter e nomes dos botões de localização e atualização. Esta amostra de TC-UI-02 comprova esses anúncios; os demais estados, uso de leitor de tela em dispositivo móvel e avaliação humana continuam pendentes.
+- O responsável confirmou que a sessão com o participante idoso ainda não ocorreu e solicitou manter essa validação pendente (#39).
+
 ## Validação humana pendente
 
 A issue #39 requer leitor de tela real e participantes idosos. A execução automatizada verifica semântica, estados e contraste detectável, porém não comprova conformidade WCAG integral nem usabilidade com o público-alvo. A publicação de produção fica condicionada a esta validação ou decisão explícita do responsável sobre alteração do escopo de aceitação.
