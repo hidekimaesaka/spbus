@@ -6,6 +6,7 @@ import hashlib
 import io
 import json
 import math
+import unicodedata
 from datetime import datetime, timezone
 from pathlib import Path
 import urllib.request
@@ -66,6 +67,7 @@ with zipfile.ZipFile(io.BytesIO(archive)) as source:
         }
     groups = {}
     incomplete = set()
+    trip_bounds = {}
     with source.open('stop_times.txt') as raw:
         for record in csv.DictReader(io.TextIOWrapper(raw, encoding='utf-8-sig')):
             group = trips.get(record['trip_id'])
@@ -76,16 +78,45 @@ with zipfile.ZipFile(io.BytesIO(archive)) as source:
                 incomplete.add(group)
                 continue
             groups.setdefault(group, set()).add(str(int(stop_id)))
-    routes = [
-        [code, headsign, sorted(ids, key=int)]
-        for (code, direction, headsign), ids in sorted(groups.items())
-        if (code, direction, headsign) not in incomplete
-    ]
+            sequence = int(record['stop_sequence'])
+            point = (sequence, str(int(stop_id)))
+            first, last = trip_bounds.get(record['trip_id'], (point, point))
+            trip_bounds[record['trip_id']] = (min(first, point), max(last, point))
+
+    with source.open('routes.txt') as raw:
+        route_names = {r['route_id']: r['route_long_name'] for r in csv.DictReader(io.TextIOWrapper(raw, encoding='utf-8-sig'))}
+    groups_by_code = {}
+    for group in groups:
+        groups_by_code.setdefault(group[0], []).append(group)
+    closed_groups = set(groups)
+    for trip_id, group in trips.items():
+        bounds = trip_bounds.get(trip_id)
+        if not bounds or bounds[0][1] != bounds[1][1] or bounds[0][0] == bounds[1][0]:
+            closed_groups.discard(group)
+
+    def normalized_name(name):
+        decomposed = unicodedata.normalize('NFD', name.upper())
+        return ' '.join(''.join(c for c in decomposed if not unicodedata.combining(c)).split())
+
+    routes = []
+    for (code, direction, headsign), ids in sorted(groups.items()):
+        group = (code, direction, headsign)
+        if group in incomplete:
+            continue
+        loop = len(groups_by_code[code]) == 1 and group in closed_groups
+        stop_ids = sorted(ids, key=int)
+        routes.append([code, headsign, stop_ids, loop])
+        if loop:
+            endpoints = [name.strip() for name in route_names.get(code, '').split(' - ')]
+            if len(endpoints) == 2 and normalized_name(headsign) in map(normalized_name, endpoints):
+                for endpoint in endpoints:
+                    if normalized_name(endpoint) != normalized_name(headsign):
+                        routes.append([code, endpoint, stop_ids, True])
 
 if not rows:
     raise ValueError("No usable stops in archive")
 metadata = {
-    "schemaVersion": 2,
+    "schemaVersion": 3,
     "source": SOURCE,
     "retrievedAt": datetime.now(timezone.utc).isoformat(timespec="seconds"),
     "archiveSha256": hashlib.sha256(archive).hexdigest(),

@@ -7,6 +7,7 @@ export const REFRESH_INTERVAL = 30_000;
 interface RouteData {
   stops: Stop[];
   coverage: StopsResponse['coverage'];
+  circular: boolean;
   predictions: PredictionsResponse | null;
   stopsLoaded: boolean;
   predictionsLoaded: boolean;
@@ -17,6 +18,7 @@ interface RouteData {
 const initial: RouteData = {
   stops: [],
   coverage: 'monitored',
+  circular: false,
   predictions: null,
   stopsLoaded: false,
   predictionsLoaded: false,
@@ -60,6 +62,7 @@ export function useRouteData(line: Line, onRemoved: () => void) {
               ...previous,
               stops: response.stops,
               coverage: response.coverage,
+              circular: response.circular === true,
               stopsLoaded: true,
               stopsFailed: false,
             }));

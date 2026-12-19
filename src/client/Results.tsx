@@ -1,14 +1,15 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import type { Line, PredictionsResponse } from '../shared/contracts.js';
 import { displayClock, remainingTime } from '../shared/time.js';
 import { mergeStops, nextArrival, type RouteStop } from './route.js';
-import { formatDistance, nearestStop, requestLocation, type Location } from './location.js';
+import { formatDistance, nearestStop, type useLocationAccess } from './location.js';
 import { useRouteData } from './useRouteData.js';
 
 interface Props {
   line: Line;
   onBack: () => void;
   onRemoved: () => void;
+  locationAccess: ReturnType<typeof useLocationAccess>;
 }
 
 export function ArrivalDisplay({
@@ -47,38 +48,13 @@ export function ArrivalDisplay({
   );
 }
 
-export function Results({ line, onBack, onRemoved }: Props) {
+export function Results({ line, onBack, onRemoved, locationAccess }: Props) {
   const { data, now, loading, retrying, retry } = useRouteData(line, onRemoved);
-  const [location, setLocation] = useState<Location | null>(null);
-  const [locationState, setLocationState] = useState<'idle' | 'loading' | 'success' | 'error'>(
-    'idle',
-  );
-  const locationAttempt = useRef({ id: 0 });
+  const { location, status: locationState, findLocation } = locationAccess;
   const title = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     title.current?.focus();
-    const attempt = locationAttempt.current;
-    return () => {
-      attempt.id++;
-    };
   }, []);
-
-  function findLocation() {
-    const attempt = ++locationAttempt.current.id;
-    setLocationState('loading');
-    requestLocation().then(
-      (result) => {
-        if (attempt !== locationAttempt.current.id) return;
-        setLocation(result);
-        setLocationState('success');
-      },
-      () => {
-        if (attempt !== locationAttempt.current.id) return;
-        setLocation(null);
-        setLocationState('error');
-      },
-    );
-  }
 
   const stops = mergeStops(data.stops, data.predictions?.predictions ?? []);
   const closest = location && data.stopsLoaded ? nearestStop(location, stops) : null;
@@ -118,6 +94,7 @@ export function Results({ line, onBack, onRemoved }: Props) {
             {line.destination}
             {line.circular ? ' · Circular' : ''}
           </p>
+          {data.circular && <p className="secondary">Itinerário circular completo.</p>}
           {closest && (
             <section className="nearest-summary" aria-labelledby="nearest-title">
               <h2 id="nearest-title">{nearestLabel}</h2>
@@ -184,7 +161,7 @@ export function Results({ line, onBack, onRemoved }: Props) {
           <div role="status" aria-live="polite">
             {loading && <p>Buscando horários de chegada…</p>}
             {!loading && !failed && stops.length === 0 && (
-              <p>Esta linha não possui paradas monitoradas disponíveis.</p>
+              <p>Não encontramos paradas cadastradas ou monitoradas para esta linha.</p>
             )}
             {failed && (
               <p>

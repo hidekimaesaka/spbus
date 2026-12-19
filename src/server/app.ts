@@ -135,9 +135,9 @@ export async function buildApp(options: AppOptions = {}) {
           const id = lineId(request.params.lineId);
           const { code, destination } = request.query;
           if (typeof code === 'string' && typeof destination === 'string') {
-            const stops = stopCatalog.routeStops(code, destination);
-            if (stops)
-              return { stops, coverage: 'scheduled', order: 'unknown' } satisfies StopsResponse;
+            const route = stopCatalog.routeStops(code, destination);
+            if (route)
+              return { ...route, coverage: 'scheduled', order: 'unknown' } satisfies StopsResponse;
           }
           return stopsCache.get(id, async () => ({
             stops: normalizeStops(

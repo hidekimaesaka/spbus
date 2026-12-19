@@ -78,3 +78,5 @@ A [issue #43](https://github.com/hidekimaesaka/spbus/issues/43) registra o READM
 | REQ-005 / SPEC-003 | [#47 — Enriquecer endereços de paradas](https://github.com/hidekimaesaka/spbus/issues/47) | [ADR-0006](architecture/adr/0006-gtfs-stop-catalog.md) | Testes stop-catalog.test.ts e smoke 175T-10 |
 
 | REQ-004/007 / SPEC-003/004 | [#28 — Ponto físico mais próximo do sentido](https://github.com/hidekimaesaka/spbus/issues/28) | DEC-015, ADR-0006, AC-04-01/03 | TC-04-01/03, stop-catalog.test.ts e journey.spec.ts |
+
+| REQ-007/012 / SPEC-004/006 | [#26 — Reutilização da localização](https://github.com/hidekimaesaka/spbus/issues/26) | DEC-016, ADR-0004, TC-04/06 no journey.spec.ts |

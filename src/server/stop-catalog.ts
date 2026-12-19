@@ -9,7 +9,11 @@ interface CatalogStop {
   longitude: number;
 }
 type CatalogRow = [id: string, address: string, latitude: number, longitude: number];
-type RouteRow = [code: string, destination: string, stopIds: string[]];
+type RouteRow = [code: string, destination: string, stopIds: string[], loop?: boolean];
+interface RouteStops {
+  stops: Stop[];
+  circular: boolean;
+}
 const MAX_MATCH_DISTANCE_METERS = 50;
 
 const routeKey = (code: string, destination: string) =>
@@ -25,7 +29,7 @@ const routeKey = (code: string, destination: string) =>
 
 export class StopCatalog {
   private readonly stops = new Map<string, CatalogStop>();
-  private readonly routes = new Map<string, Stop[]>();
+  private readonly routes = new Map<string, RouteStops>();
 
   constructor(rows: CatalogRow[] = [], routes: RouteRow[] = []) {
     const ambiguous = new Set<string>();
@@ -44,7 +48,7 @@ export class StopCatalog {
     for (const id of ambiguous) this.stops.delete(id);
     const ambiguousRoutes = new Set<string>();
     const seenRoutes = new Set<string>();
-    for (const [code, destination, ids] of routes) {
+    for (const [code, destination, ids, loop] of routes) {
       const key = routeKey(code, destination);
       if (seenRoutes.has(key)) ambiguousRoutes.add(key);
       seenRoutes.add(key);
@@ -53,12 +57,13 @@ export class StopCatalog {
         const stop = this.stops.get(id);
         if (stop) stops.push({ id, name: stop.address, ...stop });
       }
-      if (stops.length && stops.length === ids.length) this.routes.set(key, stops);
+      if (stops.length && stops.length === ids.length)
+        this.routes.set(key, { stops, circular: loop === true });
     }
     for (const key of ambiguousRoutes) this.routes.delete(key);
   }
 
-  routeStops(code: string, destination: string): Stop[] | undefined {
+  routeStops(code: string, destination: string): RouteStops | undefined {
     return this.routes.get(routeKey(code, destination));
   }
 
@@ -109,7 +114,7 @@ export function loadStopCatalog(path = resolve('data/sptrans-stops.json')): Stop
         ? data.routes.filter(
             (row): row is RouteRow =>
               Array.isArray(row) &&
-              row.length === 3 &&
+              (row.length === 3 || (row.length === 4 && typeof row[3] === 'boolean')) &&
               typeof row[0] === 'string' &&
               typeof row[1] === 'string' &&
               Array.isArray(row[2]) &&

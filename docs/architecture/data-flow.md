@@ -5,7 +5,7 @@ Contratos internos propostos para implementação, em JSON:
 | Rota | Resposta de sucesso |
 |---|---|
 | GET /api/lines?query=175 | { lines: [{ id, code, direction, destination, circular }] } |
-| GET /api/lines/:lineId/stops?code=175T-10&destination=Metrô+Jabaquara | { stops: [{ id, name, address, latitude, longitude }], coverage: "scheduled" ou "monitored", order: "unknown" } |
+| GET /api/lines/:lineId/stops?code=175T-10&destination=Metrô+Jabaquara | { stops: [{ id, name, address, latitude, longitude }], coverage: "scheduled" ou "monitored", circular (opcional), order: "unknown" } |
 | GET /api/lines/:lineId/predictions | { generatedAt, fetchedAt, stale, predictions: [{ stopId, name, address (opcional), latitude, longitude, arrivals: [{ vehicleId, arrivalAt }] }] } |
 
 IDs são strings canônicas; lineId representa cl por sentido; endereço e coordenadas opcionais são null quando ausentes. Datas ISO 8601 com offset/UTC; generatedAt null se não resolvível. Resposta vazia válida é array vazio. Erros: HTTP 400 entrada inválida, 404 linha inexistente comprovadamente, 429 limite local, 502 resposta inválida externa, 503 indisponibilidade, 504 timeout; envelope { error: { code, message } }. Não retornar payload cru, token ou cookie.

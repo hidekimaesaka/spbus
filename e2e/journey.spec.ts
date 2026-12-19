@@ -77,6 +77,16 @@ test('TC-01/02/03/04/05/06: busca, seleção, previsão, localização e restaur
   await mockApi(page);
   await context.grantPermissions(['geolocation']);
   await context.setGeolocation({ latitude: -23.55, longitude: -46.63, accuracy: 20 });
+  await page.addInitScript(() => {
+    const getCurrentPosition = navigator.geolocation.getCurrentPosition.bind(navigator.geolocation);
+    navigator.geolocation.getCurrentPosition = (...args) => {
+      sessionStorage.setItem(
+        'locationRequests',
+        String(Number(sessionStorage.getItem('locationRequests') ?? '0') + 1),
+      );
+      return getCurrentPosition(...args);
+    };
+  });
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Qual ônibus você procura?' })).toBeFocused();
   await select(page);
@@ -86,10 +96,17 @@ test('TC-01/02/03/04/05/06: busca, seleção, previsão, localização e restaur
   await expect(nearest).toContainText('6 min');
   await expect(nearest).toContainText('Menos de 10 m');
   await expect(page.getByText('Sem previsão no momento')).toBeVisible();
+  await page.getByRole('button', { name: 'Voltar' }).click();
+  await page.getByRole('combobox').fill('175');
+  await page.getByRole('option', { name: /Santana/ }).click();
+  await expect(nearest).toContainText('Parada Alfa');
+  expect(await page.evaluate(() => sessionStorage.getItem('locationRequests'))).toBe('1');
+  expect(await page.evaluate(() => localStorage.getItem('spbus:use-location'))).toBe('true');
   await page.reload();
   await expect(page.getByRole('heading', { name: '175T-10' })).toBeVisible();
-  await expect(page.getByText('Parada Alfa', { exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Encontrar ponto mais próximo' })).toBeVisible();
+  await expect(nearest).toContainText('Parada Alfa');
+  await expect(page.getByRole('button', { name: 'Atualizar localização' })).toBeVisible();
+  expect(await page.evaluate(() => sessionStorage.getItem('locationRequests'))).toBe('2');
   await page.getByRole('button', { name: 'Voltar' }).click();
   await expect(page.getByRole('heading', { name: 'Qual ônibus você procura?' })).toBeFocused();
 });

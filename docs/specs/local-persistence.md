@@ -7,7 +7,7 @@ Produto spbus, requisitos REQ-011, REQ-013. Ver [requisitos](../product/requirem
 Restaurar última linha e sentido selecionados sem passo extra.
 
 ## Requisitos funcionais e regras de negócio
-Salvar após seleção no localStorage chave spbus:last-line com schemaVersion=1, id, code, direction, destination, circular. Restaurar ao abrir e buscar dados atuais; validar tipo e campos; se linha inexistente comprovadamente, remover e retornar busca. Não salvar texto parcial, previsões, localização nem credenciais. Seleção nova substitui anterior; voltar permite pesquisar e mantém última seleção até nova seleção.
+Salvar após seleção no localStorage chave spbus:last-line com schemaVersion=1, id, code, direction, destination, circular. Restaurar ao abrir e buscar dados atuais; validar tipo e campos; se linha inexistente comprovadamente, remover e retornar busca. Não salvar texto parcial, previsões, coordenadas de localização nem credenciais. A chave independente spbus:use-location contém somente a preferência booleana de uso da localização, registrada após sucesso da solicitação e removida após falha ou negação. Seleção nova substitui anterior; voltar permite pesquisar e mantém última seleção até nova seleção.
 
 ## Requisitos não funcionais
 Tolerar storage bloqueado, indisponível, corrompido ou versão desconhecida sem quebrar fluxo. Aplicam-se [acessibilidade](../design/accessibility.md), [contratos](../architecture/data-flow.md) e estratégia de testes.
