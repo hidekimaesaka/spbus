@@ -56,7 +56,7 @@ describe('TC-02 / TC-06 — jornada e seleção', () => {
         async (url: string) =>
           new Response(
             JSON.stringify(
-              url.endsWith('/stops')
+              url.includes('/stops?')
                 ? {
                     stops: [
                       {

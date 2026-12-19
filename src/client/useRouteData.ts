@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import type { PredictionsResponse, Stop } from '../shared/contracts.js';
+import type { Line, PredictionsResponse, Stop, StopsResponse } from '../shared/contracts.js';
 import { getPredictions, getStops, RequestError } from './api.js';
 
 export const REFRESH_INTERVAL = 30_000;
 
 interface RouteData {
   stops: Stop[];
+  coverage: StopsResponse['coverage'];
   predictions: PredictionsResponse | null;
   stopsLoaded: boolean;
   predictionsLoaded: boolean;
@@ -15,6 +16,7 @@ interface RouteData {
 
 const initial: RouteData = {
   stops: [],
+  coverage: 'monitored',
   predictions: null,
   stopsLoaded: false,
   predictionsLoaded: false,
@@ -26,7 +28,8 @@ function removed(error: unknown) {
   return error instanceof RequestError && error.code === 'LINE_NOT_FOUND';
 }
 
-export function useRouteData(lineId: string, onRemoved: () => void) {
+export function useRouteData(line: Line, onRemoved: () => void) {
+  const { id: lineId, code, destination } = line;
   const [data, setData] = useState<RouteData>(initial);
   const [loading, setLoading] = useState(true);
   const [retrying, setRetrying] = useState(false);
@@ -49,13 +52,14 @@ export function useRouteData(lineId: string, onRemoved: () => void) {
       if (catalog) return;
       const controller = new AbortController();
       catalog = controller;
-      getStops(lineId, controller.signal)
+      getStops({ id: lineId, code, destination }, controller.signal)
         .then(
           (response) => {
             if (disposed || controller.signal.aborted) return;
             setData((previous) => ({
               ...previous,
               stops: response.stops,
+              coverage: response.coverage,
               stopsLoaded: true,
               stopsFailed: false,
             }));
@@ -153,7 +157,7 @@ export function useRouteData(lineId: string, onRemoved: () => void) {
       document.removeEventListener('visibilitychange', visibilityChanged);
       retryAction.current = () => {};
     };
-  }, [lineId]);
+  }, [lineId, code, destination]);
 
   return {
     data,

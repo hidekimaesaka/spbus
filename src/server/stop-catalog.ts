@@ -9,12 +9,25 @@ interface CatalogStop {
   longitude: number;
 }
 type CatalogRow = [id: string, address: string, latitude: number, longitude: number];
+type RouteRow = [code: string, destination: string, stopIds: string[]];
 const MAX_MATCH_DISTANCE_METERS = 50;
+
+const routeKey = (code: string, destination: string) =>
+  `${code
+    .trim()
+    .toUpperCase()
+    .replace(/-(\d)$/, '-0$1')}|${destination
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toUpperCase()
+    .replace(/[^A-Z0-9]+/g, ' ')
+    .trim()}`;
 
 export class StopCatalog {
   private readonly stops = new Map<string, CatalogStop>();
+  private readonly routes = new Map<string, Stop[]>();
 
-  constructor(rows: CatalogRow[] = []) {
+  constructor(rows: CatalogRow[] = [], routes: RouteRow[] = []) {
     const ambiguous = new Set<string>();
     for (const [id, address, latitude, longitude] of rows) {
       if (!/^\d+$/.test(id) || !address.trim() || !validCoordinates(latitude, longitude)) continue;
@@ -29,6 +42,24 @@ export class StopCatalog {
       this.stops.set(id, { address, latitude, longitude });
     }
     for (const id of ambiguous) this.stops.delete(id);
+    const ambiguousRoutes = new Set<string>();
+    const seenRoutes = new Set<string>();
+    for (const [code, destination, ids] of routes) {
+      const key = routeKey(code, destination);
+      if (seenRoutes.has(key)) ambiguousRoutes.add(key);
+      seenRoutes.add(key);
+      const stops: Stop[] = [];
+      for (const id of ids) {
+        const stop = this.stops.get(id);
+        if (stop) stops.push({ id, name: stop.address, ...stop });
+      }
+      if (stops.length && stops.length === ids.length) this.routes.set(key, stops);
+    }
+    for (const key of ambiguousRoutes) this.routes.delete(key);
+  }
+
+  routeStops(code: string, destination: string): Stop[] | undefined {
+    return this.routes.get(routeKey(code, destination));
   }
 
   private find(id: string, stop: Pick<Stop, 'latitude' | 'longitude'>): CatalogStop | undefined {
@@ -73,7 +104,19 @@ export function loadStopCatalog(path = resolve('data/sptrans-stops.json')): Stop
         typeof row[2] === 'number' &&
         typeof row[3] === 'number',
     );
-    return new StopCatalog(rows);
+    const routes =
+      'routes' in data && Array.isArray(data.routes)
+        ? data.routes.filter(
+            (row): row is RouteRow =>
+              Array.isArray(row) &&
+              row.length === 3 &&
+              typeof row[0] === 'string' &&
+              typeof row[1] === 'string' &&
+              Array.isArray(row[2]) &&
+              row[2].every((id) => typeof id === 'string'),
+          )
+        : [];
+    return new StopCatalog(rows, routes);
   } catch {
     // An optional catalog must never prevent live Olho Vivo queries.
     return new StopCatalog();

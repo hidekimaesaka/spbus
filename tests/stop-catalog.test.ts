@@ -93,4 +93,47 @@ describe('GTFS — enriquecimento de paradas monitoradas', () => {
       await app.close();
     }
   });
+  it('TC-04-01/03: retorna todas as paradas do destino selecionado mesmo sem consulta Olho Vivo', async () => {
+    const app = await buildApp({
+      client: { get: async () => [] },
+      stopCatalog: loadStopCatalog(),
+    });
+    try {
+      const jabaquara = await app.inject(
+        '/api/lines/623/stops?code=175T-10&destination=METRO+JABAQUARA',
+      );
+      const santana = await app.inject(
+        '/api/lines/33391/stops?code=175T-10&destination=METRO+SANTANA',
+      );
+      expect(jabaquara.json()).toMatchObject({ coverage: 'scheduled' });
+      expect(jabaquara.json().stops).toHaveLength(57);
+      expect(santana.json().stops).toHaveLength(51);
+      expect(jabaquara.json().stops.map((item: Stop) => item.id)).toContain('90015086');
+      expect(santana.json().stops.map((item: Stop) => item.id)).toContain('1502886');
+      const paddedCode = await app.inject(
+        '/api/lines/2506/stops?code=8000-01&destination=PCA.+RAMOS+DE+AZEVEDO',
+      );
+      expect(paddedCode.json()).toMatchObject({ coverage: 'scheduled' });
+      expect(paddedCode.json().stops).toHaveLength(18);
+      const fallback = await app.inject(
+        '/api/lines/623/stops?code=175T-10&destination=DESCONHECIDO',
+      );
+      expect(fallback.json()).toMatchObject({ coverage: 'monitored', stops: [] });
+    } finally {
+      await app.close();
+    }
+  });
+  it('não mistura direções quando o destino normalizado é ambíguo', () => {
+    const ambiguous = new StopCatalog(
+      [
+        ['1', 'Rua A', 0, 0],
+        ['2', 'Rua B', 0, 1],
+      ],
+      [
+        ['175T-10', 'Metrô', ['1']],
+        ['175T-10', 'METRO', ['2']],
+      ],
+    );
+    expect(ambiguous.routeStops('175T-10', 'Metrô')).toBeUndefined();
+  });
 });

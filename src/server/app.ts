@@ -129,16 +129,25 @@ export async function buildApp(options: AppOptions = {}) {
           throw new ApiError(400, 'INVALID_LINE', 'Linha inválida.');
         return String(Number(value));
       };
-      api.get<{ Params: { lineId: string } }>('/lines/:lineId/stops', async (request) => {
-        const id = lineId(request.params.lineId);
-        return stopsCache.get(id, async () => ({
-          stops: normalizeStops(
-            await upstream('/Parada/BuscarParadasPorLinha', { codigoLinha: id }),
-          ).map((stop) => stopCatalog.enrichStop(stop)),
-          coverage: 'monitored',
-          order: 'unknown',
-        }));
-      });
+      api.get<{ Params: { lineId: string }; Querystring: { code?: string; destination?: string } }>(
+        '/lines/:lineId/stops',
+        async (request) => {
+          const id = lineId(request.params.lineId);
+          const { code, destination } = request.query;
+          if (typeof code === 'string' && typeof destination === 'string') {
+            const stops = stopCatalog.routeStops(code, destination);
+            if (stops)
+              return { stops, coverage: 'scheduled', order: 'unknown' } satisfies StopsResponse;
+          }
+          return stopsCache.get(id, async () => ({
+            stops: normalizeStops(
+              await upstream('/Parada/BuscarParadasPorLinha', { codigoLinha: id }),
+            ).map((stop) => stopCatalog.enrichStop(stop)),
+            coverage: 'monitored',
+            order: 'unknown',
+          }));
+        },
+      );
       api.get<{ Params: { lineId: string } }>('/lines/:lineId/predictions', async (request) => {
         const id = lineId(request.params.lineId);
         return predictionsCache.get(

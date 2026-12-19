@@ -58,10 +58,34 @@ with zipfile.ZipFile(io.BytesIO(archive)) as source:
         for stop_id in ambiguous:
             rows.pop(stop_id, None)
 
+    with source.open('trips.txt') as raw:
+        trips = {
+            r['trip_id']: (r['route_id'], r['direction_id'], r['trip_headsign'])
+            for r in csv.DictReader(io.TextIOWrapper(raw, encoding='utf-8-sig'))
+            if r['route_id'] and r['trip_headsign']
+        }
+    groups = {}
+    incomplete = set()
+    with source.open('stop_times.txt') as raw:
+        for record in csv.DictReader(io.TextIOWrapper(raw, encoding='utf-8-sig')):
+            group = trips.get(record['trip_id'])
+            if group is None:
+                continue
+            stop_id = record['stop_id'].strip()
+            if not stop_id.isascii() or not stop_id.isdigit() or str(int(stop_id)) not in rows:
+                incomplete.add(group)
+                continue
+            groups.setdefault(group, set()).add(str(int(stop_id)))
+    routes = [
+        [code, headsign, sorted(ids, key=int)]
+        for (code, direction, headsign), ids in sorted(groups.items())
+        if (code, direction, headsign) not in incomplete
+    ]
+
 if not rows:
     raise ValueError("No usable stops in archive")
 metadata = {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "source": SOURCE,
     "retrievedAt": datetime.now(timezone.utc).isoformat(timespec="seconds"),
     "archiveSha256": hashlib.sha256(archive).hexdigest(),
@@ -74,5 +98,7 @@ with destination.open("w", encoding="utf-8") as out:
     out.write('{"metadata":' + json.dumps(metadata, ensure_ascii=False, separators=(",", ":")) + ',\n"stops":[\n')
     entries = sorted(rows.values(), key=lambda r: int(r[0]))
     out.write(",\n".join(json.dumps(row, ensure_ascii=False, separators=(",", ":")) for row in entries))
+    out.write('\n],\n"routes":[\n')
+    out.write(",\n".join(json.dumps(row, ensure_ascii=False, separators=(",", ":")) for row in routes))
     out.write("\n]}\n")
 print(f"Catalog: {len(rows)} valid stops; {len(ambiguous)} ambiguous IDs excluded; {destination}")
