@@ -1,0 +1,41 @@
+# SPEC-005 — Previsões de chegada
+
+## Contexto
+Produto spbus, requisitos REQ-006, REQ-009, REQ-010, REQ-013. Ver [requisitos](../product/requirements.md).
+
+## Objetivo
+Mostrar minutos confiáveis e horário absoluto por parada.
+
+## Requisitos funcionais e regras de negócio
+Normalizar hr e t em America/Sao_Paulo usando data de recebimento e referência mais próxima; rollover permitido quando referência perto da meia-noite e t plausivelmente no dia seguinte (janela máxima inicial 180 min, validar I01). Descartar timestamps inválidos ou passados, evitar transformar atraso em previsão de 24h. Ordenar chegadas válidas e mostrar primeira; minutos teto da diferença com relógio atual; até 60 s exibir Menos de 1 min, chegada na hora Agora. Atualizar contagem a cada minuto sem nova consulta. Polling e frescor no ADR-0003. Horário absoluto HH:mm. Referência hr é distinta de fetchedAt; não apresentar atualização nova se hr continua antigo.
+
+## Requisitos não funcionais
+Sem movimentar foco/scroll; sem anúncio repetido de temporizador; erro e envelhecimento explícitos; horários e minutos prioritários conforme design system. Aplicam-se [acessibilidade](../design/accessibility.md), [contratos](../architecture/data-flow.md) e estratégia de testes.
+
+## Fluxo principal
+Selecionar → consultar previsões da linha → associar por parada → mostrar menor ETA válida → atualizar automaticamente.
+
+## Fluxos alternativos
+Sem veículos/ETA válido: Sem previsão no momento. Falha: preservar dado conhecido e informar última atualização; após 5 min suspender contagem e manter horário rotulado como antigo. Ocultar aba suspende polling; retornar verifica frescor.
+
+## Casos extremos
+Virada de dia, relógio inválido, resposta idêntica, horário passado, lista vazia, recarga concorrente, troca de linha, falha de rede.
+
+## Critérios de aceitação
+
+| ID | Given | When | Then |
+|---|---|---|---|
+| AC-05-01 | ETA válido em seis minutos | exibir | 6 min dominante e HH:mm secundário |
+| AC-05-02 | parada sem previsão | renderizar | Sem previsão no momento |
+| AC-05-03 | aba visível e intervalo vencido | polling | atualizar sem perder foco/scroll |
+| AC-05-04 | dados com mais de 90 s ou 5 min | renderizar | marcar antigos; após 5 min suspender contagem |
+| AC-05-05 | previsão às 00:03 com referência 23:59 | normalizar | ETA de quatro minutos sem atraso de 24h |
+
+## Dependências
+SPEC-003, I06, I07, T03–T07.
+
+## Penpot
+DES-001, DES-002, DES-003. IDs e limitações em [design review](../design/design-review.md).
+
+## Questões pendentes
+Fuso, janela de ETA, frequência e semântica hr/t a validar em I01.

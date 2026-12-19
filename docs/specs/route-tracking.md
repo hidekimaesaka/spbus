@@ -1,0 +1,40 @@
+# SPEC-003 — Resultado e paradas
+
+## Contexto
+Produto spbus, requisitos REQ-003, REQ-004, REQ-005, REQ-013, REQ-014. Ver [requisitos](../product/requirements.md).
+
+## Objetivo
+Exibir linha, sentido e paradas monitoradas com previsões quando disponíveis.
+
+## Requisitos funcionais e regras de negócio
+Carregar paradas e previsões em paralelo; associar por cp; manter paradas sem previsão, incluir parada prevista ausente do catálogo com campos conhecidos e sem inventar endereço; deduplicar por cp. Ordenar alfabeticamente por nome e id até comprovar ordem de itinerário. Nome da lista Paradas monitoradas; usar trajetória vertical somente se ordem comprovada. Endereço indisponível com fallback de nome.
+
+## Requisitos não funcionais
+Layout responsivo; dados longos quebram linha, foco título ao selecionar, ação Voltar/Pesquisar outra linha. Aplicam-se [acessibilidade](../design/accessibility.md), [contratos](../architecture/data-flow.md) e estratégia de testes.
+
+## Fluxo principal
+Selecionar → resumo de código/destino → loading → lista de paradas e previsão individual.
+
+## Fluxos alternativos
+Sem catálogo e sem previsão: Esta linha não possui paradas monitoradas disponíveis (apenas se respostas válidas vazias). Falha parcial: mostrar dados disponíveis e aviso. Erro inicial: Tentar novamente.
+
+## Casos extremos
+Parada sem endereço, coordenada inválida, duplicado, ausência de previsão, catálogo e previsão divergentes, linha circular.
+
+## Critérios de aceitação
+
+| ID | Given | When | Then |
+|---|---|---|---|
+| AC-03-01 | linha e sentido selecionados | resposta válida | mostrar código, destino e paradas monitoradas |
+| AC-03-02 | parada sem ETA ou endereço | renderizar | parada permanece visível com ausência explicitada |
+| AC-03-03 | ordem não comprovada | renderizar | lista alfabética sem sugerir ordem de trajeto |
+| AC-03-04 | falha parcial | receber um dos conjuntos | mostrar dados disponíveis com aviso de falha |
+
+## Dependências
+SPEC-002, SPEC-004, SPEC-005; I05, I06.
+
+## Penpot
+DES-001, DES-002, DES-003. IDs e limitações em [design review](../design/design-review.md).
+
+## Questões pendentes
+Ordenação real e união por cp a validar em I01.

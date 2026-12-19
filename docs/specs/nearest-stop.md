@@ -1,0 +1,40 @@
+# SPEC-004 — Ponto monitorado mais próximo
+
+## Contexto
+Produto spbus, requisitos REQ-007, REQ-008, REQ-012, REQ-013. Ver [requisitos](../product/requirements.md).
+
+## Objetivo
+Identificar a parada monitorada mais próxima sem exigir localização para pesquisar.
+
+## Requisitos funcionais e regras de negócio
+Ação Encontrar ponto mais próximo usa getCurrentPosition após seleção; timeout 10 s, maximumAge 60 s e precisão alta se disponível. Validar lat [-90,90], lon [-180,180]; Haversine R=6371 km. Menor distância entre paradas do sentido selecionado; empate por ID lexical; sem previsão continua elegível. Mostrar distância aproximada em metros arredondados a 10 m abaixo de 1 km; quilômetros com uma casa decimal acima. Abaixo de 10 m exibir Menos de 10 m. Precisão superior a 100 m: informar localização aproximada.
+
+## Requisitos não funcionais
+Coordenadas em memória exclusivamente no navegador, nenhuma transmissão/persistência. Ação acessível por toque/teclado. Aplicam-se [acessibilidade](../design/accessibility.md), [contratos](../architecture/data-flow.md) e estratégia de testes.
+
+## Fluxo principal
+Selecionar → solicitar localização contextual → calcular → resumo invertido acima da lista, rótulo Ponto monitorado mais próximo.
+
+## Fluxos alternativos
+Negada/timeout/indisponível: Não foi possível acessar sua localização, permitir nova tentativa voluntária; sem coordenada válida: Ponto mais próximo indisponível. Lista permanece usável.
+
+## Casos extremos
+Empates, ponto sem previsão, usuário distante, coordenadas nulas ou inválidas, troca de linha durante solicitação.
+
+## Critérios de aceitação
+
+| ID | Given | When | Then |
+|---|---|---|---|
+| AC-04-01 | três paradas válidas e localização | calcular | menor distância com destaque e rótulo |
+| AC-04-02 | permissão negada | solicitar | lista continua acessível, mensagem e ação voluntária |
+| AC-04-03 | parada mais próxima sem ETA | calcular | destaque com Sem previsão no momento |
+| AC-04-04 | coordenadas inválidas ou empate | calcular | ignorar inválidas e resolver empate por ID |
+
+## Dependências
+SPEC-003, SPEC-005; G01–G05.
+
+## Penpot
+DES-001, DES-002, DES-003. IDs e limitações em [design review](../design/design-review.md).
+
+## Questões pendentes
+Precisão e limiar propostos serão revisados em teste de usabilidade.
