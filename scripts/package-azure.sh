@@ -10,11 +10,12 @@ staging="$(mktemp -d)"
 trap 'rm -rf "$staging"' EXIT
 cp package.json package-lock.json "$staging/"
 mkdir "$staging/dist"
+cp -R data "$staging/data"
 cp -R dist/client dist/server "$staging/dist/"
 (
   cd "$staging"
   npm ci --omit=dev --ignore-scripts >&2
-  zip -qr "$release" package.json package-lock.json dist node_modules
+  zip -qr "$release" package.json package-lock.json dist data node_modules
 )
 sha256sum "$release" > "$release.sha256"
 printf '%s\n' "$release"

@@ -12,6 +12,8 @@ export function mergeStops(stops: Stop[], predictions: StopPrediction[]): RouteS
     if (existing) {
       map.set(existing.id, {
         ...existing,
+        name: existing.name === `Parada ${existing.id}` ? prediction.name : existing.name,
+        address: existing.address ?? prediction.address ?? null,
         latitude: existing.latitude ?? prediction.latitude,
         longitude: existing.longitude ?? prediction.longitude,
         arrivals: mergeArrivals(existing.arrivals, prediction.arrivals),
@@ -20,7 +22,7 @@ export function mergeStops(stops: Stop[], predictions: StopPrediction[]): RouteS
       map.set(prediction.stopId, {
         id: prediction.stopId,
         name: prediction.name,
-        address: null,
+        address: prediction.address ?? null,
         latitude: prediction.latitude,
         longitude: prediction.longitude,
         arrivals: mergeArrivals([], prediction.arrivals),
