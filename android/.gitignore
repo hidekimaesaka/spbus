@@ -1,0 +1,7 @@
+.gradle/
+**/build/
+local.properties
+output/
+*.jks
+*.p12
+*.keystore

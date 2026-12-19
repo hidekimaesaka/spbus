@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">spbus</string>
+    <string name="connection_error">Não foi possível conectar ao spbus.</string>
+    <string name="retry">Tentar novamente</string>
+</resources>

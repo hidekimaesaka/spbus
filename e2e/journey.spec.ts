@@ -1,0 +1,179 @@
+import { test, expect, type Page } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+
+const line = {
+  id: '623',
+  code: '175T-10',
+  direction: 1,
+  destination: 'Metrô Jabaquara',
+  circular: false,
+};
+const other = { ...line, id: '33391', direction: 2, destination: 'Metrô Santana' };
+const stops = [
+  { id: '1', name: 'Parada Alfa', address: 'Rua A, 100', latitude: -23.55, longitude: -46.63 },
+  { id: '2', name: 'Parada Beta', address: null, latitude: -23.56, longitude: -46.64 },
+];
+function response(now = Date.now()) {
+  return {
+    generatedAt: new Date(now).toISOString(),
+    fetchedAt: new Date(now).toISOString(),
+    stale: false,
+    predictions: [
+      {
+        stopId: '1',
+        name: 'Parada Alfa',
+        latitude: -23.55,
+        longitude: -46.63,
+        arrivals: [{ vehicleId: '100', arrivalAt: new Date(now + 6 * 60_000).toISOString() }],
+      },
+    ],
+  };
+}
+async function mockApi(page: Page) {
+  let failSearch = false;
+  let failPredictions = false;
+  let predictionCalls = 0;
+  await page.route('**/api/lines?*', (route) =>
+    failSearch
+      ? route.fulfill({
+          status: 503,
+          json: { error: { code: 'UPSTREAM_UNAVAILABLE', message: 'Falha' } },
+        })
+      : route.fulfill({ json: { lines: [line, other] } }),
+  );
+  await page.route('**/api/lines/*/stops', (route) =>
+    route.fulfill({ json: { stops, coverage: 'monitored', order: 'unknown' } }),
+  );
+  await page.route('**/api/lines/*/predictions', (route) => {
+    predictionCalls++;
+    return failPredictions
+      ? route.fulfill({
+          status: 503,
+          json: { error: { code: 'UPSTREAM_UNAVAILABLE', message: 'Falha' } },
+        })
+      : route.fulfill({ json: response() });
+  });
+  return {
+    setSearchFailure: (value: boolean) => {
+      failSearch = value;
+    },
+    setPredictionFailure: (value: boolean) => {
+      failPredictions = value;
+    },
+    calls: () => predictionCalls,
+  };
+}
+async function select(page: Page) {
+  await page.getByRole('combobox').fill('175');
+  await page.getByRole('option', { name: /Jabaquara/ }).click();
+  await expect(page.getByRole('heading', { name: '175T-10' })).toBeVisible();
+  await expect(page.getByText('Parada Alfa', { exact: true })).toBeVisible();
+}
+
+test('TC-01/02/03/04/05/06: busca, seleção, previsão, localização e restauração', async ({
+  page,
+  context,
+}) => {
+  await mockApi(page);
+  await context.grantPermissions(['geolocation']);
+  await context.setGeolocation({ latitude: -23.55, longitude: -46.63, accuracy: 20 });
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Qual ônibus você procura?' })).toBeFocused();
+  await select(page);
+  await page.getByRole('button', { name: 'Encontrar ponto mais próximo' }).click();
+  const nearest = page.getByRole('region', { name: 'Ponto monitorado mais próximo' });
+  await expect(nearest).toContainText('Parada Alfa');
+  await expect(nearest).toContainText('6 min');
+  await expect(nearest).toContainText('Menos de 10 m');
+  await expect(page.getByText('Sem previsão no momento')).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('heading', { name: '175T-10' })).toBeVisible();
+  await expect(page.getByText('Parada Alfa', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Encontrar ponto mais próximo' })).toBeVisible();
+  await page.getByRole('button', { name: 'Voltar' }).click();
+  await expect(page.getByRole('heading', { name: 'Qual ônibus você procura?' })).toBeFocused();
+});
+test('TC-04/05: localização negada, erro e recuperação preservam dados', async ({ page }) => {
+  const api = await mockApi(page);
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'geolocation', {
+      value: {
+        getCurrentPosition: (_ok: unknown, fail: (e: unknown) => void) =>
+          fail({ code: 1, message: 'Denied' }),
+      },
+    });
+  });
+  await page.goto('/');
+  api.setSearchFailure(true);
+  await page.getByRole('combobox').fill('175');
+  await expect(page.getByText('Não foi possível buscar linhas.')).toBeVisible();
+  api.setSearchFailure(false);
+  await page.getByRole('button', { name: 'Tentar novamente' }).click();
+  await page.getByRole('option', { name: /Jabaquara/ }).click();
+  await expect(page.getByText('Parada Alfa', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Encontrar ponto mais próximo' }).click();
+  await expect(page.getByText(/Não foi possível acessar sua localização/)).toBeVisible();
+  api.setPredictionFailure(true);
+  await page.getByRole('button', { name: 'Atualizar previsões' }).click();
+  await expect(page.getByText('Não foi possível carregar as previsões.')).toBeVisible();
+  await expect(page.getByText('Parada Alfa', { exact: true })).toBeVisible();
+  api.setPredictionFailure(false);
+  await page.getByRole('button', { name: 'Tentar novamente' }).click();
+  await expect(page.getByText('Não foi possível carregar as previsões.')).toHaveCount(0);
+});
+test('TC-UI: axe AA, teclado, reflow e texto ampliado', async ({ page }) => {
+  await mockApi(page);
+  await page.goto('/');
+  const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
+  expect((await new AxeBuilder({ page }).withTags(tags).analyze()).violations).toEqual([]);
+  await page.getByRole('combobox').fill('175');
+  await expect(page.getByRole('option', { name: /Santana/ })).toBeVisible();
+  expect((await new AxeBuilder({ page }).withTags(tags).analyze()).violations).toEqual([]);
+  await page.getByRole('combobox').press('ArrowDown');
+  await page.getByRole('combobox').press('Enter');
+  await expect(page.getByRole('heading', { name: '175T-10' })).toBeFocused();
+  await expect(page.getByText('Parada Alfa', { exact: true })).toBeVisible();
+  expect((await new AxeBuilder({ page }).withTags(tags).analyze()).violations).toEqual([]);
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.evaluate(() =>
+    document.documentElement.style.setProperty('font-size', '200%', 'important'),
+  );
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)).toBe(
+    '32px',
+  );
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await expect(page.getByRole('button', { name: 'Voltar' })).toBeVisible();
+});
+
+test('TC-UI-03: sugestões roláveis com viewport reduzido e toque', async ({ page, isMobile }) => {
+  if (!isMobile) {
+    test.skip();
+    return;
+  }
+  await page.route('**/api/lines?*', (route) =>
+    route.fulfill({
+      json: {
+        lines: Array.from({ length: 10 }, (_, index) => ({
+          ...line,
+          id: String(index + 1),
+          destination: 'Destino ' + (index + 1),
+        })),
+      },
+    }),
+  );
+  await page.route('**/api/lines/*/stops', (route) =>
+    route.fulfill({ json: { stops, coverage: 'monitored', order: 'unknown' } }),
+  );
+  await page.route('**/api/lines/*/predictions', (route) => route.fulfill({ json: response() }));
+  await page.setViewportSize({ width: 320, height: 320 });
+  await page.goto('/');
+  const input = page.getByRole('combobox');
+  await input.tap();
+  await input.fill('175');
+  const list = page.getByRole('listbox');
+  await expect(list).toBeVisible();
+  expect(await list.evaluate((element) => element.scrollHeight > element.clientHeight)).toBe(true);
+  await page.getByRole('option', { name: /Destino 10$/ }).scrollIntoViewIfNeeded();
+  await page.getByRole('option', { name: /Destino 10$/ }).tap();
+  await expect(page.getByText('Destino 10', { exact: true })).toBeVisible();
+});

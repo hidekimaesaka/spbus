@@ -177,3 +177,9 @@ A cadeia é REQ → SPEC → DES quando aplicável → issue do GitHub → AC �
 O MVP estará concluído quando os requisitos de lançamento estiverem verificados, as issues críticas estiverem encerradas com evidências, as previsões e os estados de erro estiverem coerentes com a cobertura real, a jornada for acessível em mobile e desktop e a validação de publicação tiver sido concluída. Pendências significativas ou critérios não satisfeitos mantêm suas issues abertas.
 
 O [README](../README.md) apresenta a visão geral e o índice documental. O [roadmap](roadmap.md) mantém a decomposição das etapas e o GitHub registra a situação atual de execução.
+
+## 8. Decisões adicionais — piloto Azure e Android
+
+- DEC-011: o responsável autorizou Azure com custo incremental zero, preservando todos os recursos existentes. O piloto usa App Service Linux F1 em East US, sem Always On. A configuração persistente de produção permanece dependente da aprovação de um plano compatível. [Issue #41](https://github.com/hidekimaesaka/spbus/issues/41), [runbook](architecture/deployment.md).
+- DEC-012: gerar APK Android instalável para o avô do responsável, com WebView de origem HTTPS e permissão de localização contextual. [Issue #45](https://github.com/hidekimaesaka/spbus/issues/45), [Android](../android/README.md).
+- DEC-013: o responsável informou que providenciará usuário idoso para validação. O APK e o piloto são entregues para esse teste; #39 aguarda evidência humana e #42 aguarda o gate de produção conforme dependência. Não considerar validação realizada antes da sessão e registro dos resultados.

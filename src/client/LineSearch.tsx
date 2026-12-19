@@ -22,7 +22,24 @@ export function LineSearch({ onSelect }: Props) {
   const listId = useId();
   const labelId = useId();
   const input = useRef<HTMLInputElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    heading.current?.focus();
+  }, []);
   const current = normalizeQuery(query);
+  const listRef = useRef<HTMLUListElement>(null);
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    if (!viewport) return;
+    const update = () =>
+      listRef.current?.style.setProperty(
+        '--suggestion-height',
+        `${Math.max(48, Math.floor(viewport.height * 0.45))}px`,
+      );
+    update();
+    viewport.addEventListener('resize', update);
+    return () => viewport.removeEventListener('resize', update);
+  }, []);
 
   useEffect(() => {
     if (composing || !validQuery(current)) return;
@@ -120,7 +137,9 @@ export function LineSearch({ onSelect }: Props) {
   const expanded = open && status === 'success' && lines.length > 0;
   return (
     <main className="search-page">
-      <h1>Qual ônibus você procura?</h1>
+      <h1 ref={heading} tabIndex={-1}>
+        Qual ônibus você procura?
+      </h1>
       <form onSubmit={submit} className="search-form">
         <label htmlFor={labelId}>Número da linha</label>
         <div className="search-controls">
@@ -136,6 +155,8 @@ export function LineSearch({ onSelect }: Props) {
             autoComplete="off"
             autoCapitalize="characters"
             spellCheck={false}
+            inputMode="text"
+            enterKeyHint="search"
             maxLength={32}
             placeholder="Ex.: 175T-10"
             value={query}
@@ -164,6 +185,7 @@ export function LineSearch({ onSelect }: Props) {
             {current.length >= 2 && !validQuery(current) && 'Use letras, números ou hífen.'}
           </div>
           <ul
+            ref={listRef}
             id={listId}
             role="listbox"
             aria-label="Linhas e destinos"

@@ -66,3 +66,11 @@ Os testes planejados ainda não existem. Cada ID de teste corresponde ao critér
 ## Documentação e processo
 
 A [issue #43](https://github.com/hidekimaesaka/spbus/issues/43) registra o README, o [plano de execução](plan.md) e as instruções de trabalho para agentes em [AGENTS.md](../AGENTS.md). Este trabalho é complementar à linha de base de 42 issues de desenvolvimento.
+
+## Complemento do piloto
+
+| Decisão | Artefato | Issue |
+|---|---|---|
+| DEC-011 | [Deployment Azure F1](architecture/deployment.md) | [#41](https://github.com/hidekimaesaka/spbus/issues/41), [#42](https://github.com/hidekimaesaka/spbus/issues/42) |
+| DEC-012 | [Android APK](../android/README.md) | [#45](https://github.com/hidekimaesaka/spbus/issues/45) |
+| DEC-013 | [Validação do MVP](testing/validation-mvp.md) | [#39](https://github.com/hidekimaesaka/spbus/issues/39) |
