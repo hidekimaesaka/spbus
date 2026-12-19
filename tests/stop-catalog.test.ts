@@ -115,6 +115,15 @@ describe('GTFS — enriquecimento de paradas monitoradas', () => {
       );
       expect(paddedCode.json()).toMatchObject({ coverage: 'scheduled' });
       expect(paddedCode.json().stops).toHaveLength(18);
+      const lauzane = await app.inject(
+        '/api/lines/35032/stops?code=2030-10&destination=LAUZANE+PAULISTA',
+      );
+      const circularSantana = await app.inject(
+        '/api/lines/2264/stops?code=2030-10&destination=METRO+SANTANA',
+      );
+      expect(lauzane.json()).toMatchObject({ coverage: 'scheduled', circular: true });
+      expect(lauzane.json().stops).toHaveLength(41);
+      expect(circularSantana.json()).toEqual(lauzane.json());
       const fallback = await app.inject(
         '/api/lines/623/stops?code=175T-10&destination=DESCONHECIDO',
       );

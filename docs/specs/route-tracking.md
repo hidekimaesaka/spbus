@@ -7,7 +7,7 @@ Produto spbus, requisitos REQ-003, REQ-004, REQ-005, REQ-013, REQ-014. Ver [requ
 Exibir linha, sentido e paradas cadastradas do sentido com previsões quando disponíveis.
 
 ## Requisitos funcionais e regras de negócio
-Carregar paradas GTFS do código e destino selecionados e previsões Olho Vivo em paralelo; se não houver correspondência única e completa, consultar catálogo Olho Vivo e explicitar cobertura parcial; associar por cp; manter paradas sem previsão, incluir parada prevista ausente do catálogo com campos conhecidos e sem inventar endereço; deduplicar por cp. Ordenar alfabeticamente por nome e id até comprovar ordem de itinerário. Nome da lista Paradas da linha quando GTFS identificado, Paradas monitoradas no fallback; usar trajetória vertical somente se ordem comprovada. Endereço indisponível com fallback de nome.
+Carregar paradas GTFS do código e destino selecionados e previsões Olho Vivo em paralelo; em linha circular com percurso GTFS fechado, único e extremos validados pelo nome da rota, aceitar também o outro extremo e identificar itinerário circular completo; se não houver correspondência única e completa, consultar catálogo Olho Vivo e explicitar cobertura parcial; associar por cp; manter paradas sem previsão, incluir parada prevista ausente do catálogo com campos conhecidos e sem inventar endereço; deduplicar por cp. Ordenar alfabeticamente por nome e id até comprovar ordem de itinerário. Nome da lista Paradas da linha quando GTFS identificado, Paradas monitoradas no fallback; usar trajetória vertical somente se ordem comprovada. Endereço indisponível com fallback de nome.
 
 ## Requisitos não funcionais
 Layout responsivo; dados longos quebram linha, foco título ao selecionar, ação Voltar/Pesquisar outra linha. Aplicam-se [acessibilidade](../design/accessibility.md), [contratos](../architecture/data-flow.md) e estratégia de testes.
@@ -16,7 +16,7 @@ Layout responsivo; dados longos quebram linha, foco título ao selecionar, açã
 Selecionar → resumo de código/destino → loading → lista de paradas e previsão individual.
 
 ## Fluxos alternativos
-Sem catálogo e sem previsão: Esta linha não possui paradas monitoradas disponíveis (apenas se respostas válidas vazias). Falha parcial: mostrar dados disponíveis e aviso. Erro inicial: Tentar novamente.
+Sem catálogo e sem previsão: Não encontramos paradas cadastradas ou monitoradas para esta linha (apenas se respostas válidas vazias). Falha parcial: mostrar dados disponíveis e aviso. Erro inicial: Tentar novamente.
 
 ## Casos extremos
 Parada sem endereço, coordenada inválida, duplicado, ausência de previsão, catálogo e previsão divergentes, linha circular.

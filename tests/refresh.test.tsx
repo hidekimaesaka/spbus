@@ -2,6 +2,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Results } from '../src/client/Results.js';
+import { useLocationAccess } from '../src/client/location.js';
 import type { Line } from '../src/shared/contracts.js';
 
 const line: Line = {
@@ -30,8 +31,15 @@ const payload = (time: number) => ({
     },
   ],
 });
+function TestResults() {
+  const locationAccess = useLocationAccess(true);
+  return (
+    <Results line={line} onBack={() => {}} onRemoved={() => {}} locationAccess={locationAccess} />
+  );
+}
 afterEach(() => {
   cleanup();
+  localStorage.clear();
   vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
@@ -52,7 +60,7 @@ describe('TC-05 — atualização e recuperação', () => {
           : new Response(JSON.stringify(payload(Date.now()))),
     );
     vi.stubGlobal('fetch', fetchMock);
-    render(<Results line={line} onBack={() => {}} onRemoved={() => {}} />);
+    render(<TestResults />);
     await act(async () => {
       await vi.advanceTimersByTimeAsync(0);
     });
@@ -93,7 +101,7 @@ describe('TC-05 — atualização e recuperação', () => {
           new Response(JSON.stringify(url.includes('/stops?') ? stops : payload(time))),
       ),
     );
-    render(<Results line={line} onBack={() => {}} onRemoved={() => {}} />);
+    render(<TestResults />);
     await act(async () => {
       await vi.advanceTimersByTimeAsync(90_000);
     });
@@ -134,7 +142,7 @@ describe('TC-05 — atualização e recuperação', () => {
           ),
       ),
     );
-    render(<Results line={line} onBack={() => {}} onRemoved={() => {}} />);
+    render(<TestResults />);
     expect(request).not.toHaveBeenCalled();
     await screen.findByText('Parada Alfa');
     fireEvent.click(screen.getByRole('button', { name: 'Encontrar ponto mais próximo' }));

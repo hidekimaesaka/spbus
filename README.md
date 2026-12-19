@@ -94,7 +94,7 @@ Os valores do exemplo são ilustrativos e não representam uma consulta ao vivo.
 | Buscando linhas | Feedback de carregamento com entrada disponível |
 | Nenhuma linha encontrada | Mensagem clara e possibilidade de corrigir a consulta |
 | Sem previsão em uma parada | Manter a parada e exibir “Sem previsão no momento” |
-| Sem paradas monitoradas | Explicar a limitação de cobertura |
+| Sem paradas disponíveis | Informar ausência de cadastro e monitoramento |
 | Endereço ausente | Exibir o nome e informar que o endereço está indisponível |
 | Localização não solicitada | Ação “Encontrar ponto mais próximo” |
 | Localização negada ou indisponível | Manter consulta e permitir nova tentativa voluntária |
@@ -260,7 +260,7 @@ Os tempos são normalizados em `America/Sao_Paulo`, considerando a referência d
 
 ## Geolocalização e privacidade
 
-A localização é solicitada por ação contextual depois de escolher a linha. O cálculo de Haversine compara a localização do dispositivo com as coordenadas válidas das paradas cadastradas daquele sentido. O resultado indica distância aproximada em linha reta, em metros ou quilômetros.
+A localização é solicitada por ação contextual na primeira utilização. A posição em memória é reutilizada nas pesquisas seguintes e pode ser atualizada voluntariamente. Ao reabrir uma consulta, a preferência de uso autorizada permite obter uma posição atual; somente essa preferência é persistida. O cálculo de Haversine compara a localização do dispositivo com as coordenadas válidas das paradas cadastradas daquele sentido. O resultado indica distância aproximada em linha reta, em metros ou quilômetros.
 
 A localização fica somente em memória no navegador. A consulta continua disponível se a permissão for negada, se o dispositivo não fornecer coordenadas ou se a precisão for insuficiente. A última seleção é armazenada localmente com versão do formato que permite validação e recuperação.
 

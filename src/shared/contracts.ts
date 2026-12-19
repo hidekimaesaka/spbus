@@ -34,6 +34,7 @@ export interface LinesResponse {
 export interface StopsResponse {
   stops: Stop[];
   coverage: 'monitored' | 'scheduled';
+  circular?: boolean;
   order: 'unknown';
 }
 export interface PredictionsResponse {

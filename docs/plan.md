@@ -187,3 +187,5 @@ O [README](../README.md) apresenta a visão geral e o índice documental. O [roa
 - DEC-014: após identificação de endereços ausentes, o responsável solicitou a integração complementar gratuita de cadastro GTFS para paradas monitoradas. [Issue #47](https://github.com/hidekimaesaka/spbus/issues/47), [ADR-0006](architecture/adr/0006-gtfs-stop-catalog.md).
 
 - DEC-015: após relato de ponto mais próximo incorreto, o responsável confirmou a seleção da parada física mais próxima atendida pela linha e sentido, mesmo sem ETA. A cobertura passa a incluir as paradas GTFS do sentido quando há correspondência inequívoca. [Issue #28](https://github.com/hidekimaesaka/spbus/issues/28), [ADR-0006](architecture/adr/0006-gtfs-stop-catalog.md).
+
+- DEC-016: o responsável solicitou uma única autorização de localização. Reutilizar posição em memória nas pesquisas seguintes e lembrar somente a preferência de uso após sucesso, com atualização voluntária. [Issue #26](https://github.com/hidekimaesaka/spbus/issues/26), [ADR-0004](architecture/adr/0004-client-side-geolocation.md).
