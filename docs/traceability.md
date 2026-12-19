@@ -46,3 +46,19 @@ REQ → SPEC → DES → issue → AC → TC. Requisitos em [requirements](produ
 | D01 | [#40 Implement health checks and structured logging](https://github.com/hidekimaesaka/spbus/issues/40) | [architecture/overview.md](architecture/overview.md), [architecture/adr/0003-sptrans-session-and-cache.md](architecture/adr/0003-sptrans-session-and-cache.md), [testing/acceptance-criteria.md](testing/acceptance-criteria.md) | [#7](https://github.com/hidekimaesaka/spbus/issues/7) |
 | D02 | [#41 Configure secure production deployment](https://github.com/hidekimaesaka/spbus/issues/41) | [architecture/adr/0005-deployment.md](architecture/adr/0005-deployment.md), [architecture/overview.md](architecture/overview.md) | [#4](https://github.com/hidekimaesaka/spbus/issues/4), [#40](https://github.com/hidekimaesaka/spbus/issues/40), [#35](https://github.com/hidekimaesaka/spbus/issues/35) |
 | D03 | [#42 Validate production behavior and operational limits](https://github.com/hidekimaesaka/spbus/issues/42) | [architecture/adr/0005-deployment.md](architecture/adr/0005-deployment.md), [testing/acceptance-criteria.md](testing/acceptance-criteria.md), [architecture/integration-validation.md](architecture/integration-validation.md) | [#41](https://github.com/hidekimaesaka/spbus/issues/41), [#39](https://github.com/hidekimaesaka/spbus/issues/39) |
+
+## Matriz de aceitação
+
+Os testes planejados ainda não existem. Cada ID de teste corresponde ao critério de aceitação indicado.
+
+| Requisitos | Spec / design | Critérios | Issues de implementação | Testes planejados / issue |
+|---|---|---|---|---|
+| REQ-001, REQ-013 | SPEC-001 / DES-003 | AC-01-01 a 04 | #8, #13, #14, #17 | TC-01-01 a 04 / #36 |
+| REQ-002, REQ-003 | SPEC-002 / DES-003 | AC-02-01 a 04 | #15, #16 | TC-02-01 a 04 / #36, #38 |
+| REQ-004, REQ-005, REQ-013 | SPEC-003 / DES-001 a 003 | AC-03-01 a 04 | #9, #19, #20, #21, #23 | TC-03-01 a 04 / #38 |
+| REQ-007, REQ-008, REQ-012 | SPEC-004 / DES-001 a 003 | AC-04-01 a 04 | #26 a #30 | TC-04-01 a 04 / #37, #38 |
+| REQ-006, REQ-009, REQ-010 | SPEC-005 / DES-001 a 003 | AC-05-01 a 05 | #10, #21 a #25 | TC-05-01 a 05 / #37, #38 |
+| REQ-011 | SPEC-006 / DES-003 | AC-06-01 a 04 | #18 | TC-06-01 a 04 / #36, #38 |
+| REQ-014, REQ-015 | Design system e WCAG | AC-UI-01 a 04 | #31 a #34 | TC-UI-01 a 04 / #38, #39 |
+| REQ-013 | ADR-0003, integrações | AC-INT-01 a 03 | #6, #7, #11, #12 | TC-INT-01 a 03 / #35 |
+| REQ-009, REQ-010, REQ-013 | Arquitetura, ADR-0005 | AC-OPS-01 a 02 | #40 a #42 | TC-OPS-01 a 02 / #42 |
