@@ -2,7 +2,7 @@
 
 Aplicação web responsiva para consultar a chegada dos ônibus de São Paulo, com foco na acessibilidade e na autonomia de pessoas idosas. O spbus usa a API Olho Vivo da SPTrans para apresentar as previsões de chegada das linhas e identificar o ponto monitorado mais próximo do usuário.
 
-**Situação atual:** planejamento e especificações publicados. A implementação será acompanhada pelas issues do GitHub.
+**Situação atual:** fundação, integração, pesquisa, autocomplete, persistência, lista de paradas e cálculo das previsões implementados nas issues #1–#22 e no design system #31. Consulte o GitHub para acompanhar as próximas etapas; atualização periódica, geolocalização e validação de lançamento fazem parte das issues posteriores.
 
 [Plano de desenvolvimento](docs/plan.md) · [Roadmap](docs/roadmap.md) · [Issues](https://github.com/hidekimaesaka/spbus/issues) · [Milestones](https://github.com/hidekimaesaka/spbus/milestones) · [Penpot](https://design.penpot.app/?screen=workspace&team-id=abd6e11f-0a53-80b6-8009-1e528f244652&file-id=abd6e11f-0a53-80b6-8009-1e541f48d754&page-id=abd6e11f-0a53-80b6-8009-1e541f48d755)
 
@@ -225,7 +225,7 @@ Outras operações documentadas, incluindo localização de veículos e pesquisa
 
 O servidor autentica, reaproveita a sessão conforme o comportamento confirmado, normaliza as respostas e associa as paradas às previsões pelo identificador `cp`. A interface utiliza informações derivadas desses dados, mantendo a origem e os horários disponíveis. A ordenação de itinerário será apresentada somente quando comprovada.
 
-A [issue #5](https://github.com/hidekimaesaka/spbus/issues/5) valida sessão e cookies, cadência e limites de chamadas, sentidos, cobertura de paradas, endereços, associação de identificadores e semântica dos horários. Essa validação prática ainda está pendente. [Plano de validação](docs/architecture/integration-validation.md).
+A [issue #5](https://github.com/hidekimaesaka/spbus/issues/5) registrou a autenticação real, cookie de sessão, sentidos, cobertura parcial, endereços, associação dos identificadores e horários. Duração da sessão, cadência exata, quota e virada de dia ao vivo ainda não foram confirmadas. [Plano de validação](docs/architecture/integration-validation.md).
 
 ### Credenciais
 
@@ -296,7 +296,7 @@ tests/
 package.json
 ```
 
-A estrutura de aplicação e os scripts npm serão introduzidos pela [issue #1](https://github.com/hidekimaesaka/spbus/issues/1). A configuração de qualidade será implementada pela [issue #2](https://github.com/hidekimaesaka/spbus/issues/2) e a integração contínua pela [issue #4](https://github.com/hidekimaesaka/spbus/issues/4).
+A estrutura de aplicação e os scripts npm foram introduzidos pela [issue #1](https://github.com/hidekimaesaka/spbus/issues/1). A configuração de qualidade está na [issue #2](https://github.com/hidekimaesaka/spbus/issues/2) e a integração contínua na [issue #4](https://github.com/hidekimaesaka/spbus/issues/4).
 
 ### Preparação do ambiente
 
@@ -307,7 +307,29 @@ gh repo clone hidekimaesaka/spbus
 cd spbus
 ```
 
-A etapa de fundação definirá a versão suportada de Node.js, gerenciador de pacotes, comandos de instalação, desenvolvimento, build e CI. Antes dessa etapa, o repositório contém documentação e planejamento; ainda não existe servidor para iniciar.
+Requisitos: Node.js 22.13 ou superior e npm. Instale as dependências com `npm ci`. Configure localmente `SPTRANS_TOKEN` em `.env` (use `.env.example` como referência). O arquivo real é ignorado pelo Git.
+
+Para desenvolvimento, execute em terminais separados:
+
+```bash
+npm run dev
+npm run dev:client
+```
+
+O frontend Vite utiliza http://localhost:5173 e encaminha `/api` ao Fastify em http://localhost:3001.
+
+Para validar e executar a aplicação compilada:
+
+```bash
+npm run typecheck
+npm run lint
+npm run format:check
+npm test
+npm run build
+npm start
+```
+
+Acesse http://localhost:3001. O servidor serve o frontend compilado e a API no mesmo domínio. O token é carregado no processo do servidor; nenhuma chave é necessária ao build ou à CI.
 
 ## Especificações e documentação
 

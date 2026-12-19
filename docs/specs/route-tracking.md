@@ -37,4 +37,4 @@ SPEC-002, SPEC-004, SPEC-005; I05, I06.
 DES-001, DES-002, DES-003. IDs e limitações em [design review](../design/design-review.md).
 
 ## Questões pendentes
-Ordenação real e união por cp a validar em I01.
+I01 confirmou união por cp e divergência entre ordens. A lista permanece alfabética; não há garantia de sequência de itinerário. Quando np vazio, apresentar “Parada <id>”.
