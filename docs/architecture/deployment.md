@@ -120,4 +120,21 @@ Smoke no Chromium mobile emulado acessando a origem HTTPS real: busca 175T, sele
 - [x] Endpoint Azure HTTPS público e release identificado, no SKU F1 aprovado.
 - [x] Smoke da jornada e da API usando dados reais, viewport mobile emulado, testes desktop com fixtures.
 - [x] Saúde, latência, frescor e cache amostrados e SKU F1 Free confirmado; falhas exercitadas localmente. Sem teste agressivo de quota.
-- [ ] Registrar teste de recuperação/rollback de uma versão anterior de produção no ambiente real; primeiro piloto publicado, estratégia documentada.
+- [x] Ensaio de recuperação das versões do piloto no Azure F1, com retorno à versão atual. A validação de produção permanece condicionada ao gate.
+
+## Reteste operacional e recuperação do piloto — 19/12/2026
+
+Revisão 60486ad (PR #48), deployment original 398265f5-b8de-463f-b462-b285e6079e0d; Azure Running, HTTPS only e plano F1 Free, capacidade 1. HTTP redirecionou 301 para HTTPS. Amostra da API:
+
+| Consulta | HTTP | Latência | Resultado |
+|---|---|---|---|
+| /health | 200 | 488 ms | status ok |
+| /api/lines?query=175T | 200 | 1.876 ms | 2 sentidos |
+| Repetição | 200 | 121 ms | 2 sentidos |
+| /api/lines/623/stops | 200 | 282 ms | catálogo Olho Vivo vazio |
+| /api/lines/623/predictions | 200 | 422 ms | 20 paradas, 20 endereços, stale false |
+| Repetição | 200 | 122 ms | mesmo horário de geração, stale false |
+
+Azure Monitor retornou, nos três intervalos horários iniciados às 07:00–09:00 UTC, 39 requisições no total, 7,664 segundos de CPU e médias de memória entre 69,6 e 70,9 MiB. Amostra de baixo tráfego; os limites de taxa/timeout foram verificados via Vitest (TC-OPS-01/02), sem carga agressiva no piloto. O SKU gratuito foi confirmado; não foi realizada apuração de faturamento.
+
+Os dois ZIPs locais (`88ffa77` e `60486ad`) passaram a verificação SHA-256. O rollback para `88ffa77` concluiu com deployment 73a15948-d61d-4bf7-9e85-8ac19e80c38e; health, busca e previsões responderam 200, 20 paradas sem endereços GTFS, confirmando a versão anterior. O retorno imediato a `60486ad` concluiu com deployment d607a003-5674-4956-9615-9910d9e0d7db ativo; health, busca e previsões voltaram a responder 200, com 20/20 endereços e stale false. O piloto foi restaurado com sucesso e nenhum recurso adicional foi contratado. #42 permanece dependente da validação #39 e da decisão de hospedagem persistente.
