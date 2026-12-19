@@ -37,4 +37,4 @@ SPEC-001, F03, S01–S05.
 DES-003. IDs e limitações em [design review](../design/design-review.md).
 
 ## Questões pendentes
-Conferir destino e circular em I01.
+I01 observou dois sentidos com tp/ts iguais entre os respectivos registros e lc true para linhas circulares. Mantida a regra documentada de sentido.

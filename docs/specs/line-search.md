@@ -37,4 +37,4 @@ I04, F03; SPEC-002; integração I01.
 DES-003. IDs e limitações em [design review](../design/design-review.md).
 
 ## Questões pendentes
-Validar formatos e cobertura do upstream em I01.
+I01 confirmou códigos numéricos, alfanuméricos e circulares; tl numérico 1 é formatado como 01. Código completo com hífen funciona.

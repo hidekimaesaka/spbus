@@ -38,4 +38,4 @@ SPEC-003, I06, I07, T03–T07.
 DES-001, DES-002, DES-003. IDs e limitações em [design review](../design/design-review.md).
 
 ## Questões pendentes
-Fuso, janela de ETA, frequência e semântica hr/t a validar em I01.
+I01 confirmou exemplo hr/t em horário local e ta UTC. Janela inicial de 180 minutos mantida; cadência exata e virada de dia ao vivo ainda não confirmadas. Fixtures cobrem virada de dia.
