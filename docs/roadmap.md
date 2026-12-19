@@ -1,6 +1,6 @@
 # Roadmap
 
-O planejamento aprovado utiliza GitHub Issues e milestones. Complexidade relativa, sem compromisso de prazo.
+O [plano aprovado](plan.md) utiliza GitHub Issues e milestones. Complexidade relativa, sem compromisso de prazo. Este roadmap preserva a linha de base das 42 issues de desenvolvimento. O processo de gestão de novas etapas, decisões e conclusão está na seção 5 do plano.
 
 ## M1 — Project Foundation
 

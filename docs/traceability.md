@@ -62,3 +62,7 @@ Os testes planejados ainda não existem. Cada ID de teste corresponde ao critér
 | REQ-014, REQ-015 | Design system e WCAG | AC-UI-01 a 04 | #31 a #34 | TC-UI-01 a 04 / #38, #39 |
 | REQ-013 | ADR-0003, integrações | AC-INT-01 a 03 | #6, #7, #11, #12 | TC-INT-01 a 03 / #35 |
 | REQ-009, REQ-010, REQ-013 | Arquitetura, ADR-0005 | AC-OPS-01 a 02 | #40 a #42 | TC-OPS-01 a 02 / #42 |
+
+## Documentação e processo
+
+A [issue #43](https://github.com/hidekimaesaka/spbus/issues/43) registra o README, o [plano de execução](plan.md) e as instruções de trabalho para agentes em [AGENTS.md](../AGENTS.md). Este trabalho é complementar à linha de base de 42 issues de desenvolvimento.
