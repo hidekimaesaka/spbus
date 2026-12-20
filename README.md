@@ -8,8 +8,23 @@ Aplicação web responsiva para consultar a chegada dos ônibus de São Paulo, c
 
 [Plano de desenvolvimento](docs/plan.md) · [Roadmap](docs/roadmap.md) · [Issues](https://github.com/hidekimaesaka/spbus/issues) · [Milestones](https://github.com/hidekimaesaka/spbus/milestones) · [Penpot](https://design.penpot.app/?screen=workspace&team-id=abd6e11f-0a53-80b6-8009-1e528f244652&file-id=abd6e11f-0a53-80b6-8009-1e541f48d754&page-id=abd6e11f-0a53-80b6-8009-1e541f48d755)
 
+## Telas do aplicativo
+
+### Celular
+
+| Pesquisa da linha | Seleção do sentido | Previsões e ponto mais próximo |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/pesquisa-mobile.png" alt="Tela de pesquisa com campo para o número da linha e botão Pesquisar" width="240"> | <img src="docs/screenshots/sugestoes-mobile.png" alt="Sugestões da linha 175T-10 nos sentidos Metrô Jabaquara e Metrô Santana" width="240"> | <img src="docs/screenshots/resultado-mobile.png" alt="Resultado da linha com ponto mais próximo em destaque, previsão de seis minutos e lista de paradas" width="240"> |
+
+### Computador
+
+![Resultado no desktop, com resumo do ponto mais próximo à esquerda e lista de paradas e previsões à direita](docs/screenshots/resultado-desktop.png)
+
+Capturas da aplicação responsiva em execução, com dados, previsões de chegada e localização de demonstração.
+
 ## Sumário
 
+- [Telas do aplicativo](#telas-do-aplicativo)
 - [Objetivo e escopo](#objetivo-e-escopo)
 - [Experiência do usuário](#experiência-do-usuário)
 - [Requisitos funcionais](#requisitos-funcionais)
