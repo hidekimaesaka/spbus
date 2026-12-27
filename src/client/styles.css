@@ -1,17 +1,21 @@
 :root {
   font-family: 'Atkinson Hyperlegible Next', Arial, sans-serif;
-  color: #fff;
-  background: #000;
-  color-scheme: dark;
+  color: var(--foreground);
+  background: var(--background);
+  color-scheme: light;
   font-size: 100%;
   line-height: 1.5;
-  --background: #000;
-  --foreground: #fff;
-  --secondary: #b3b3b3;
-  --border: #808080;
-  --highlight-background: #fff;
-  --highlight-foreground: #000;
-  --highlight-secondary: #4d4d4d;
+  --background: #f8fafc;
+  --foreground: #0f172a;
+  --secondary: #475569;
+  --border: #64748b;
+  --highlight-background: #eff6ff;
+  --highlight-foreground: #0f172a;
+  --highlight-secondary: #475569;
+  --action: #1d4ed8;
+  --action-foreground: #fff;
+  --surface: #fff;
+  --error: #b91c1c;
   --space: 0.5rem;
 }
 * {
@@ -44,12 +48,12 @@ button {
   cursor: pointer;
   min-height: 48px;
   min-width: 48px;
-  border: 2px solid var(--foreground);
+  border: 2px solid var(--action);
   border-radius: 0;
   padding: 0.5rem 1rem;
   font-weight: 700;
   background: var(--background);
-  color: var(--foreground);
+  color: var(--action);
   overflow-wrap: anywhere;
 }
 button:disabled {
@@ -60,16 +64,17 @@ button:disabled {
 button:focus-visible,
 input:focus-visible,
 [tabindex='-1']:focus-visible {
-  outline: 3px solid #fff;
+  outline: 3px solid var(--action);
   outline-offset: 5px;
 }
 .primary {
-  background: var(--highlight-background);
-  color: var(--highlight-foreground);
+  background: var(--action);
+  color: var(--action-foreground);
   font-size: 1.375rem;
 }
 .primary:disabled {
-  color: var(--highlight-secondary);
+  background: var(--highlight-background);
+  color: var(--secondary);
 }
 .secondary {
   color: var(--secondary);
@@ -112,7 +117,7 @@ input:focus-visible,
   padding: 0.75rem;
   border: 2px solid var(--foreground);
   border-radius: 0;
-  background: var(--background);
+  background: var(--surface);
   color: var(--foreground);
   font-size: 1.375rem;
 }
@@ -286,6 +291,7 @@ input:focus-visible,
   margin-bottom: 0.75rem;
 }
 .nearest-summary {
+  border-left: 4px solid var(--action);
   background: var(--highlight-background);
   color: var(--highlight-foreground);
   padding: 1rem;
@@ -308,6 +314,7 @@ input:focus-visible,
   font-weight: 700;
 }
 .nearest-row {
+  border-left: 4px solid var(--action);
   background: var(--highlight-background);
   color: var(--highlight-foreground);
   padding-inline: 0.75rem;
@@ -333,4 +340,8 @@ button[aria-disabled='true'] {
   .arrival {
     text-align: left;
   }
+}
+
+.feedback-error {
+  color: var(--error);
 }

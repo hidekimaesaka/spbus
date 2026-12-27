@@ -34,3 +34,9 @@ Roteiro para participantes, sem coletar nomes, localizações ou informações p
 5. Reabrir e trocar a última linha selecionada.
 
 Registrar conclusão sem ajuda (sim/não), ações ou confusões observadas, barreira, severidade e recomendação. Validar com leitor de tela real: anunciar input, expansão, opção ativa, destino, título ao selecionar, status e alterações sem anúncios repetidos. Testar leitor de tela em combinação real efetivamente disponível e anotar navegador/sistema. Bloquear release por falhas AA e registrar correção e reteste em issue.
+
+## Revisão de UX — 27/12/2026
+
+#56 / PR #59 corrige a visibilidade das sugestões com viewport reduzido. #57 / DEC-018 aplica paleta clara, ações azuis, destaque azul-claro do ponto próximo, foco azul e falhas vermelho-escuro. A suíte local passou com 28 Vitest, 11 Playwright e um skip desktop intencional. Typecheck, lint, formatação e build passaram. Axe inclui busca, opções, opção ativa, resultados, destaque do ponto e falhas de busca/localização em desktop e mobile. Reflow, texto 200%, teclado, restauração e seleção por toque passaram. Inspeção visual da pesquisa mobile com os dois sentidos confirmou rótulos legíveis e ação azul.
+
+A avaliação do esforço cognitivo após a mudança e a confirmação em Android físico com teclado virtual real permanecem na #39. A emulação e a aprovação da paleta não constituem essa avaliação humana.

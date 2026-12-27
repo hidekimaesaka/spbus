@@ -191,3 +191,5 @@ O [README](../README.md) apresenta a visão geral e o índice documental. O [roa
 - DEC-016: o responsável solicitou uma única autorização de localização. Reutilizar posição em memória nas pesquisas seguintes e lembrar somente a preferência de uso após sucesso, com atualização voluntária. [Issue #26](https://github.com/hidekimaesaka/spbus/issues/26), [ADR-0004](architecture/adr/0004-client-side-geolocation.md).
 
 - DEC-017: o responsável autorizou distribuir spbus pelo teste interno da Google Play para validação com seu avô. Preservar pacote br.com.spbus e chave de assinatura, usar AAB e target API 36. A distribuição pública segue condicionada às issues #39/#42. [Issue #49](https://github.com/hidekimaesaka/spbus/issues/49).
+
+- DEC-018: em 27/12/2026, o responsável aprovou a paleta clara proposta para reduzir a confusão relatada na #57. Fundo claro, texto escuro, ações azuis, ponto próximo azul-claro e falhas vermelho-escuro com texto explícito. Tokens canônicos em [design system](design/design-system.md). Referências Penpot preservadas como registro histórico. [Issue #57](https://github.com/hidekimaesaka/spbus/issues/57).

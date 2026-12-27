@@ -123,7 +123,9 @@ export function Results({ line, onBack, onRemoved, locationAccess }: Props) {
           </button>
           <div role="status" aria-live="polite" className="location-status">
             {locationState === 'error' && (
-              <p>Não foi possível acessar sua localização. Você pode tentar novamente.</p>
+              <p className="feedback-error">
+                Não foi possível acessar sua localização. Você pode tentar novamente.
+              </p>
             )}
             {locationState === 'success' && location && location.accuracy > 100 && (
               <p>Sua localização é aproximada.</p>
@@ -164,7 +166,7 @@ export function Results({ line, onBack, onRemoved, locationAccess }: Props) {
               <p>Não encontramos paradas cadastradas ou monitoradas para esta linha.</p>
             )}
             {failed && (
-              <p>
+              <p className="feedback-error">
                 {data.stopsFailed && data.predictionsFailed
                   ? 'Não foi possível carregar as paradas e previsões.'
                   : data.stopsFailed

@@ -84,3 +84,7 @@ A [issue #43](https://github.com/hidekimaesaka/spbus/issues/43) registra o READM
 ## Correção de teclado virtual
 
 REQ-002/003/014/015 → SPEC-002 / DES-003 → [#56](https://github.com/hidekimaesaka/spbus/issues/56) → AC-02-04 → TC-02-04 / TC-UI-03 em `e2e/journey.spec.ts`. Verificar visibilidade inicial da lista e após redimensionamento, foco preservado e seleção por toque. A validação física com teclado Android real integra o acompanhamento de #39.
+
+## Hierarquia por cores
+
+REQ-014/015 → DES-001/002/003 / DEC-018 → [#57](https://github.com/hidekimaesaka/spbus/issues/57) → AC-UI-01/02/03/04 → TC-UI em `e2e/journey.spec.ts`. Cobertura axe inclui opção ativa e falhas de busca/localização. Avaliação humana permanece na #39.
