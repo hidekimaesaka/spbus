@@ -24,6 +24,7 @@
     "@azure/storage-blob": "^12.34.0",
     "@fastify/static": "^11.0.0",
     "@fontsource/atkinson-hyperlegible-next": "^5.3.1",
+    "@fontsource/roboto-mono": "^6.0.1",
     "fastify": "^5.12.10",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

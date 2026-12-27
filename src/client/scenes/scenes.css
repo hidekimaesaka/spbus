@@ -1,0 +1,59 @@
+.setup-scene {
+  pointer-events: none;
+  color: var(--scene-text, #17243a);
+  font:
+    400 1em/1.55 'Roboto Mono',
+    monospace;
+  overflow-wrap: anywhere;
+}
+.setup-scene p {
+  margin: 0.65em 0;
+}
+.arrival,
+.scene-logo {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+.arrival {
+  width: 14em;
+  color: var(--scene-action, #234bbb);
+}
+.scene-logo {
+  width: 12em;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .setup-scene[data-play='true'] .arrival-bus {
+    animation: bus-arrives 850ms cubic-bezier(0.18, 0.7, 0.2, 1) both;
+  }
+  .setup-scene[data-play='true'] .scene-message {
+    animation: scene-ink 450ms 200ms both;
+  }
+  .setup-scene[data-play='true'] .scene-logo {
+    animation: signature-in 650ms ease-out both;
+  }
+}
+@keyframes bus-arrives {
+  from {
+    transform: translateX(-72px);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+@keyframes scene-ink {
+  from {
+    opacity: 0.83;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes signature-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

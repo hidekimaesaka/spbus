@@ -3,6 +3,9 @@ import react from '@vitejs/plugin-react';
 
 export default defineConfig({
   plugins: [react()],
-  build: { outDir: 'dist/client' },
+  build: {
+    outDir: 'dist/client',
+    rolldownOptions: { input: ['index.html', 'previa-animacoes.html'] },
+  },
   server: { proxy: { '/api': 'http://localhost:3001' } },
 });

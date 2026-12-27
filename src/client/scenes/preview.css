@@ -1,0 +1,64 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+main {
+  --scene-bg: #f5f7fc;
+  --scene-text: #17243a;
+  --scene-action: #234bbb;
+  min-height: 100vh;
+  background: var(--scene-bg);
+  color: var(--scene-text);
+  padding: clamp(1rem, 5vw, 4rem);
+  font:
+    1rem/1.55 'Roboto Mono',
+    monospace;
+}
+main[data-theme='Jardim'] {
+  --scene-bg: #f3f8f4;
+  --scene-text: #192d25;
+  --scene-action: #20654c;
+}
+main[data-theme='Ameixa'] {
+  --scene-bg: #faf6fa;
+  --scene-text: #332237;
+  --scene-action: #774168;
+}
+section {
+  max-width: 34rem;
+  margin: auto;
+}
+article {
+  margin: 1.5rem 0;
+  padding: 1rem 0;
+  border-block: 1px solid var(--scene-action);
+}
+h1 {
+  font-size: 1.6em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+label {
+  display: block;
+  margin-block: 0.75rem;
+}
+button,
+input,
+select {
+  font: inherit;
+  max-width: 100%;
+}
+button,
+select,
+input:not([type='checkbox']) {
+  min-height: 48px;
+}
+button {
+  background: var(--scene-action);
+  color: white;
+  padding: 0.5em 1em;
+  border: 0;
+  border-radius: 0.4em;
+}
