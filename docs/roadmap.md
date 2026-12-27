@@ -102,17 +102,17 @@ Publicação segura e operação.
 
 Entrega: fundação e validação → busca e resultados → localização e interface → QA → publicação. Integração, design e testes podem avançar em paralelo conforme bloqueadores.
 
-## Evolução de rastreamento por posição — SPEC-007
+## Evolução do ETA Engine — SPEC-007 / DEC-020
 
-Solicitada pelo responsável em 27/12/2026 após a [pesquisa](architecture/live-transit-research.md). Base funcional entregue na #58 / DEC-019. Etapas planejadas na milestone Bus Tracking, com resumo, critérios e dependências nativas nas issues.
+Proposta para revisão em 27/12/2026 após análise do código e diretrizes do responsável. A [base #58](https://github.com/hidekimaesaka/spbus/issues/58) fornece baseline funcional. O [plano detalhado](architecture/eta-engine.md) e o [ADR-0007 proposto](architecture/adr/0007-eta-engine-and-observation-history.md) antecipam arquivo confiável e replay mínimo para a primeira entrega. Reutilizam-se as seis issues e a milestone Bus Tracking.
 
-| Ref | Issue | Bloqueadores |
-|---|---|---|
-| TRK-001 | [001 — Validar cobertura e frescor das posições da SPTrans](https://github.com/hidekimaesaka/spbus/issues/62) | #58 |
-| TRK-002 | [002 — Preservar geometria e vínculos de percurso no catálogo GTFS](https://github.com/hidekimaesaka/spbus/issues/63) | #58 |
-| TRK-003 | [003 — Integrar posições recentes e associar veículos ao percurso](https://github.com/hidekimaesaka/spbus/issues/64) | #62, #63 |
-| TRK-004 | [004 — Calcular chegadas pela posição do ônibus e integrar ao resumo próximo](https://github.com/hidekimaesaka/spbus/issues/65) | #64, #58 |
-| TRK-005 | [005 — Calibrar tempos com histórico operacional por trecho e faixa horária](https://github.com/hidekimaesaka/spbus/issues/66) | #64, #65 |
-| TRK-006 | [006 — Validar precisão, usabilidade e publicação do rastreamento aprimorado](https://github.com/hidekimaesaka/spbus/issues/67) | #65, #66, #39/#42 para produção |
+| Ref | Issue | Entrega | Bloqueadores |
+|---|---|---|---|
+| TRK-001 | [001 — Coletar e preservar histórico operacional confiável](https://github.com/hidekimaesaka/spbus/issues/62) | Origem, manifestos, idempotência, recuperação/exportação e replay mínimo | #58; aprovação de host/retenção/orçamento antes da ativação |
+| TRK-002 | [002 — Modelar percursos em eixo linear e preservar geometria GTFS](https://github.com/hidekimaesaka/spbus/issues/63) | Shape, serviço, ocorrências e distâncias acumuladas | #58 |
+| TRK-003 | [003 — Rastrear veículos com map matching, EWMA e passagens](https://github.com/hidekimaesaka/spbus/issues/64) | Estado por veículo/sessão e segmentos qualificados | #62, #63 |
+| TRK-004 | [004 — Desacoplar motor ETA e compartilhar previsões com proveniência](https://github.com/hidekimaesaka/spbus/issues/65) | Motor puro por segmentos, contrato de confiança e modo de observação | #64, #58 |
+| TRK-005 | [005 — Calibrar segmentos com históricos e trânsito recente](https://github.com/hidekimaesaka/spbus/issues/66) | Mistura progressiva e ajuste robusto de trânsito | #64 |
+| TRK-006 | [006 — Validar motor por replay, métricas e usabilidade](https://github.com/hidekimaesaka/spbus/issues/67) | Comparação científica, campo e promoção gradual | #65, #66; #39/#42 para produção |
 
-Critérios AC-07-01 a AC-07-06 e testes planejados TC-07-01 a TC-07-06 na [SPEC-007](specs/vehicle-tracking.md). Limiar de precisão e decisões de armazenamento serão aprovados nas etapas correspondentes antes da parte dependente.
+As etapas 001/002 podem avançar em paralelo. A coleta de origem começa na 001, e passagens/agregados aparecem após a 003. O replay mínimo nasce com o arquivo, evolui com o motor e suporta MAE, RMSE, P90, viés, cobertura e calibração na 006. Histórico não precisa aguardar a entrega visual da 004. Kalman, HMM e ML serão avaliados depois dos baselines simples. Critérios AC-07-01 a 06 e testes planejados TC-07-01 a 06 na [SPEC-007](specs/vehicle-tracking.md).
