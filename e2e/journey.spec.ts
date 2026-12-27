@@ -189,7 +189,27 @@ test('TC-UI-03: sugestões roláveis com viewport reduzido e toque', async ({ pa
   await input.fill('175');
   const list = page.getByRole('listbox');
   await expect(list).toBeVisible();
+  await expect(input).toBeFocused();
+  await expect
+    .poll(() =>
+      list.evaluate((element) => {
+        const bounds = element.getBoundingClientRect();
+        return bounds.top >= 0 && bounds.bottom <= window.innerHeight;
+      }),
+    )
+    .toBe(true);
   expect(await list.evaluate((element) => element.scrollHeight > element.clientHeight)).toBe(true);
+  // Resize again after results appear to cover opening the keyboard with an existing list.
+  await page.setViewportSize({ width: 320, height: 260 });
+  await expect
+    .poll(() =>
+      list.evaluate((element) => {
+        const bounds = element.getBoundingClientRect();
+        return bounds.top >= 0 && bounds.bottom <= window.innerHeight;
+      }),
+    )
+    .toBe(true);
+  await expect(input).toBeFocused();
   await page.getByRole('option', { name: /Destino 10$/ }).scrollIntoViewIfNeeded();
   await page.getByRole('option', { name: /Destino 10$/ }).tap();
   await expect(page.getByText('Destino 10', { exact: true })).toBeVisible();

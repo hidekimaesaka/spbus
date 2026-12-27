@@ -28,18 +28,32 @@ export function LineSearch({ onSelect }: Props) {
   }, []);
   const current = normalizeQuery(query);
   const listRef = useRef<HTMLUListElement>(null);
+  const expanded = open && status === 'success' && lines.length > 0;
   useEffect(() => {
+    if (!expanded) return;
     const viewport = window.visualViewport;
-    if (!viewport) return;
-    const update = () =>
-      listRef.current?.style.setProperty(
-        '--suggestion-height',
-        `${Math.max(48, Math.floor(viewport.height * 0.45))}px`,
-      );
+    let frame = 0;
+    const update = () => {
+      window.cancelAnimationFrame(frame);
+      frame = window.requestAnimationFrame(() => {
+        const list = listRef.current;
+        if (!list) return;
+        list.style.setProperty(
+          '--suggestion-height',
+          `${Math.max(48, Math.floor((viewport?.height ?? window.innerHeight) * 0.45))}px`,
+        );
+        list.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+      });
+    };
     update();
-    viewport.addEventListener('resize', update);
-    return () => viewport.removeEventListener('resize', update);
-  }, []);
+    viewport?.addEventListener('resize', update);
+    window.addEventListener('resize', update);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      viewport?.removeEventListener('resize', update);
+      window.removeEventListener('resize', update);
+    };
+  }, [expanded]);
 
   useEffect(() => {
     if (composing || !validQuery(current)) return;
@@ -134,7 +148,6 @@ export function LineSearch({ onSelect }: Props) {
         break;
     }
   }
-  const expanded = open && status === 'success' && lines.length > 0;
   return (
     <main className="search-page">
       <h1 ref={heading} tabIndex={-1}>

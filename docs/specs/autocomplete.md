@@ -21,6 +21,10 @@ Escape fecha sugestões sem apagar; Tab avança; setas percorrem opções; loadi
 ## Casos extremos
 Respostas fora de ordem, IME, teclado virtual, dois sentidos com mesmo código, circular sem segundo terminal.
 
+## Recuperação do teclado virtual — issue #56
+
+Ao abrir as sugestões ou redimensionar a área visível com a lista aberta, recalcular seu limite de altura e rolar a página somente o necessário para trazer a lista para a área visível. Preservar o foco da entrada, a digitação e a navegação por setas. A lista continua rolável para acessar todos os destinos. Usar visualViewport quando disponível e a altura da janela como fallback. Validar TC-02-04 / TC-UI-03 sem rolagem prévia feita pelo teste, incluindo redução adicional da altura com resultados já exibidos. A emulação não comprova comportamento do teclado físico Android.
+
 ## Critérios de aceitação
 
 | ID | Given | When | Then |

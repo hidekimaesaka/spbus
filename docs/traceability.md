@@ -80,3 +80,7 @@ A [issue #43](https://github.com/hidekimaesaka/spbus/issues/43) registra o READM
 | REQ-004/007 / SPEC-003/004 | [#28 — Ponto físico mais próximo do sentido](https://github.com/hidekimaesaka/spbus/issues/28) | DEC-015, ADR-0006, AC-04-01/03 | TC-04-01/03, stop-catalog.test.ts e journey.spec.ts |
 
 | REQ-007/012 / SPEC-004/006 | [#26 — Reutilização da localização](https://github.com/hidekimaesaka/spbus/issues/26) | DEC-016, ADR-0004, TC-04/06 no journey.spec.ts |
+
+## Correção de teclado virtual
+
+REQ-002/003/014/015 → SPEC-002 / DES-003 → [#56](https://github.com/hidekimaesaka/spbus/issues/56) → AC-02-04 → TC-02-04 / TC-UI-03 em `e2e/journey.spec.ts`. Verificar visibilidade inicial da lista e após redimensionamento, foco preservado e seleção por toque. A validação física com teclado Android real integra o acompanhamento de #39.
