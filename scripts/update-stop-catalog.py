@@ -3,6 +3,7 @@
 import argparse
 import csv
 import hashlib
+import gzip
 import io
 import json
 import math
@@ -184,10 +185,11 @@ if destination.exists():
                 and previous.get("metadata", {}).get("schemaVersion") == metadata["schemaVersion"]
                 and previous.get("stops") == sorted(rows.values(), key=lambda row: int(row[0]))
                 and previous.get("routes") == routes
-                and pattern_destination.exists()):
+                and pattern_destination.exists()
+                and json.loads(gzip.decompress(pattern_destination.read_bytes())) == pattern_snapshot):
             print("Catalog unchanged; preserving the validated snapshot")
             raise SystemExit(0)
-    except (ValueError, AttributeError):
+    except (ValueError, AttributeError, OSError, EOFError):
         pass
 destination.parent.mkdir(parents=True, exist_ok=True)
 pattern_temporary = pattern_destination.with_suffix('.tmp')

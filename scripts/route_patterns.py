@@ -67,6 +67,23 @@ def project(point, shape, minimum=0.0):
     return round(best[1], 1)
 
 
+def raw_progress(value, shape):
+    """Interpolate a GTFS stop distance only along an unambiguous raw axis."""
+    if value is None or shape['rawToMeters'] is None:
+        return None
+    points = shape['points']
+    candidates = []
+    for a, b in zip(points, points[1:]):
+        if a[3] is None or b[3] is None or b[3] <= a[3]:
+            continue
+        if a[3] <= value <= b[3]:
+            fraction = (value - a[3]) / (b[3] - a[3])
+            candidates.append(a[2] + fraction * (b[2] - a[2]))
+    if not candidates or max(candidates) - min(candidates) > 1:
+        return None
+    return round(candidates[0], 1)
+
+
 def build(source, stops, source_sha):
     services = {
         row['service_id']: [
@@ -75,6 +92,12 @@ def build(source, stops, source_sha):
         ] + [row.get('start_date'), row.get('end_date')]
         for row in rows(source, 'calendar.txt')
     } if 'calendar.txt' in source.namelist() else {}
+    exceptions = []
+    if 'calendar_dates.txt' in source.namelist():
+        for row in rows(source, 'calendar_dates.txt'):
+            if row.get('service_id') and row.get('date') and row.get('exception_type') in ('1', '2'):
+                exceptions.append([row['service_id'], row['date'], int(row['exception_type'])])
+    exceptions.sort()
     trips = {
         row['trip_id']: row
         for row in rows(source, 'trips.txt')
@@ -132,9 +155,17 @@ def build(source, stops, source_sha):
             continue
         progress = 0.0
         projected = []
+        raw_values = [visit[4] for visit in visits]
+        raw_valid = all(value is not None for value in raw_values) and all(
+            raw_values[index] >= raw_values[index - 1] for index in range(1, len(raw_values))
+        )
         for sequence, stop_id, arrival, departure, raw in visits:
             coords = stops.get(stop_id)
-            value = project(coords, shape['points'], progress) if coords else None
+            value = raw_progress(raw, shape) if raw_valid else None
+            if value is None:
+                value = project(coords, shape['points'], progress) if coords else None
+            if value is not None and value < progress:
+                value = None
             if value is not None:
                 progress = value
             projected.append([sequence, stop_id, arrival, departure, raw, value])
@@ -151,6 +182,7 @@ def build(source, stops, source_sha):
     return {
         'schemaVersion': 1, 'sourceGtfsSha256': source_sha,
         'services': services,
+        'serviceExceptions': exceptions,
         'shapes': {key: geometry[key] for key in sorted(used_shapes)},
         'patterns': patterns,
     }

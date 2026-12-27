@@ -33,6 +33,7 @@ export interface PatternSnapshot {
     string,
     [boolean, boolean, boolean, boolean, boolean, boolean, boolean, string, string]
   >;
+  serviceExceptions?: [serviceId: string, date: string, exceptionType: 1 | 2][];
   shapes: Record<string, { points: ShapePoint[]; rawToMeters: number | null; rawUnit: string }>;
   patterns: RoutePattern[];
 }
