@@ -22,4 +22,4 @@ Na aprovação, atualizar [SPEC-006](specs/local-persistence.md) e REQ-011, que 
 
 ## Acompanhamento
 
-A implementação da jornada está na [issue #83](https://github.com/hidekimaesaka/spbus/issues/83). A criação das animações segue em paralelo na #82. As issues #39 e #42 continuam abertas e suas avaliações amplas ficam fora do caminho crítico desta etapa.
+A jornada foi implementada e publicada no piloto pela [issue #83](https://github.com/hidekimaesaka/spbus/issues/83). A criação das animações segue em paralelo na #82. As issues #39 e #42 continuam abertas e suas avaliações amplas ficam fora do caminho crítico desta etapa.
