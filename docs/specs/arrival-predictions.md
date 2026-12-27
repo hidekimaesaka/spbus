@@ -39,3 +39,19 @@ DES-001, DES-002, DES-003. IDs e limitações em [design review](../design/desig
 
 ## Questões pendentes
 I01 confirmou exemplo hr/t em horário local e ta UTC. Janela inicial de 180 minutos mantida; cadência exata e virada de dia ao vivo ainda não confirmadas. Fixtures cobrem virada de dia.
+
+## Estimativas calculadas — DEC-019 / issue #58
+
+O responsável autorizou ETA própria complementar em 27/12/2026. Prioridade por parada para a primeira chegada válida do Olho Vivo. Quando ausente, calcular a partir de ao menos uma previsão oficial do mesmo sentido, capturada há menos de cinco minutos, e sequência GTFS inequívoca. Usar diferença dos tempos relativos programados GTFS. Se o perfil temporal estiver ausente ou inválido, usar 60 segundos por trecho, aprovado pelo responsável. Os tempos GTFS são programação e não medições de trânsito. Para cada veículo, usar a âncora mais próxima na sequência e apresentar a menor chegada futura calculada. Resultados passados ou além da janela de 180 minutos da referência são descartados.
+
+O navegador retém a última resposta com chegadas para a consulta ativa, incluindo quando nova consulta válida vier vazia. Erro ou resposta vazia não renova a hora da âncora. Referências expiram aos cinco minutos, mesmo que a ETA calculada ainda esteja no futuro. Sem âncora recente, sequência inequívoca ou ocorrência de parada identificável, manter ausência explícita. Não simular uma segunda volta nem outra viagem em circulares. Perfil legado sem sequência continua funcional com previsões oficiais.
+
+Exibir junto do tempo “Estimativa calculada · tempo programado” ou “Estimativa calculada · 1 min por parada”. Evitar afirmar ausência de GPS a partir da ausência de ETA. Nenhuma posição do usuário ou previsão é salva em disco nesta entrega.
+
+| ID | Given | When | Then |
+|---|---|---|---|
+| AC-05-06 | sequência comprovada e uma ETA recente | calcular outra parada | diferença temporal GTFS prioritária, fallback 60 s/trecho, origem explícita |
+| AC-05-07 | consulta falha ou retorna vazia | usar referência anterior | manter idade original, expirar aos cinco minutos, não inventar nova viagem |
+| AC-05-08 | ETA oficial e cálculo disponíveis | escolher próxima chegada | ETA oficial prioritária e sentido isolado |
+
+TC-05-06/07/08 em `tests/arrival-estimation.test.ts`, `tests/test_update_stop_catalog.py` e `e2e/journey.spec.ts`. A precisão real exige comparação com chegadas observadas. Pesquisa e evolução por posição/shape em [live-transit-research](../architecture/live-transit-research.md).

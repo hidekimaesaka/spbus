@@ -40,3 +40,9 @@ Registrar conclusão sem ajuda (sim/não), ações ou confusões observadas, bar
 #56 / PR #59 corrige a visibilidade das sugestões com viewport reduzido. #57 / DEC-018 aplica paleta clara, ações azuis, destaque azul-claro do ponto próximo, foco azul e falhas vermelho-escuro. A suíte local passou com 28 Vitest, 11 Playwright e um skip desktop intencional. Typecheck, lint, formatação e build passaram. Axe inclui busca, opções, opção ativa, resultados, destaque do ponto e falhas de busca/localização em desktop e mobile. Reflow, texto 200%, teclado, restauração e seleção por toque passaram. Inspeção visual da pesquisa mobile com os dois sentidos confirmou rótulos legíveis e ação azul.
 
 A avaliação do esforço cognitivo após a mudança e a confirmação em Android físico com teclado virtual real permanecem na #39. A emulação e a aprovação da paleta não constituem essa avaliação humana.
+
+## Estimativas complementares — 27/12/2026
+
+DEC-019 / #58 acrescenta referência GTFS por segmento e fallback de 60 s/trecho, com expiração de referência aos cinco minutos. Unidade e integração cobrem origem/prioridade, idade, horários passados, perfis ausentes/inválidos, snapshots legados e ocorrências circulares ambíguas. Importador é testado com ZIPs sintéticos e preserva sequência, perfis temporais e fallback de dados ausentes. E2E cobre resumo próximo antes da lista, cálculo a partir de uma âncora, resposta vazia, expiração e retorno da ETA oficial, com axe nos dois viewports. Inspeção visual mobile com dados simulados confirmou nome, minutos, horário e origem visíveis no primeiro resumo e detalhes expansíveis abaixo.
+
+A pesquisa sobre Google Maps/Moovit e o ensaio pontual autenticado de posições estão em architecture/live-transit-research.md. Não foi medida precisão de chegada em campo. A validação humana e calibração permanecem no acompanhamento da #39 e nas limitações de SPEC-005.

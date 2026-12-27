@@ -28,3 +28,7 @@ Estados pendentes: loading pesquisa/previsão, vazio, falha de conexão, dados a
 ## Revisão aprovada — 27/12/2026
 
 DEC-018 / #57 substitui a paleta monocromática das imagens de referência pela paleta clara do [design system](design-system.md). A aprovação do responsável foi registrada na issue. As referências DES-001/002/003 continuam orientando a estrutura e hierarquia. Os arquivos Penpot permanecem como registro da proposta anterior. Validar estados de erro, foco e seleção com contraste AA, além da sessão humana pendente em #39 para avaliar o esforço cognitivo.
+
+## Resumo prioritário — DEC-019 / #58
+
+O responsável solicitou ponto próximo e próxima chegada como informação principal, com demais paradas abaixo por rolagem e menor esforço cognitivo. A implementação passa a uma coluna também no desktop, mantém código/sentido compactos e recolhe distância e atualização de localização em detalhes expansíveis. A origem calculada fica junto da ETA. Penpot permanece como referência histórica; as decisões aprovadas e tokens canônicos orientam esta revisão.

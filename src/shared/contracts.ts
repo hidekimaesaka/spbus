@@ -35,7 +35,9 @@ export interface StopsResponse {
   stops: Stop[];
   coverage: 'monitored' | 'scheduled';
   circular?: boolean;
-  order: 'unknown';
+  order: 'unknown' | 'itinerary';
+  sequence?: string[];
+  travelSeconds?: number[];
 }
 export interface PredictionsResponse {
   generatedAt: string | null;

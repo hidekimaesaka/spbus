@@ -137,7 +137,11 @@ export async function buildApp(options: AppOptions = {}) {
           if (typeof code === 'string' && typeof destination === 'string') {
             const route = stopCatalog.routeStops(code, destination);
             if (route)
-              return { ...route, coverage: 'scheduled', order: 'unknown' } satisfies StopsResponse;
+              return {
+                ...route,
+                coverage: 'scheduled',
+                order: route.sequence ? 'itinerary' : 'unknown',
+              } satisfies StopsResponse;
           }
           return stopsCache.get(id, async () => ({
             stops: normalizeStops(

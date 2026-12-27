@@ -8,7 +8,10 @@ interface RouteData {
   stops: Stop[];
   coverage: StopsResponse['coverage'];
   circular: boolean;
+  sequence?: string[];
+  travelSeconds?: number[];
   predictions: PredictionsResponse | null;
+  referencePredictions: PredictionsResponse | null;
   stopsLoaded: boolean;
   predictionsLoaded: boolean;
   stopsFailed: boolean;
@@ -20,6 +23,7 @@ const initial: RouteData = {
   coverage: 'monitored',
   circular: false,
   predictions: null,
+  referencePredictions: null,
   stopsLoaded: false,
   predictionsLoaded: false,
   stopsFailed: false,
@@ -63,6 +67,8 @@ export function useRouteData(line: Line, onRemoved: () => void) {
               stops: response.stops,
               coverage: response.coverage,
               circular: response.circular === true,
+              sequence: response.sequence,
+              travelSeconds: response.travelSeconds,
               stopsLoaded: true,
               stopsFailed: false,
             }));
@@ -96,6 +102,10 @@ export function useRouteData(line: Line, onRemoved: () => void) {
             setData((previous) => ({
               ...previous,
               predictions: response,
+              referencePredictions:
+                response.generatedAt && response.predictions.some((stop) => stop.arrivals.length)
+                  ? response
+                  : previous.referencePredictions,
               predictionsLoaded: true,
               predictionsFailed: false,
             }));

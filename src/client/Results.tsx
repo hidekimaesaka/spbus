@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { Line, PredictionsResponse } from '../shared/contracts.js';
 import { displayClock, remainingTime } from '../shared/time.js';
-import { mergeStops, nextArrival, type RouteStop } from './route.js';
+import { mergeStops, estimateArrivals, nextArrival, type RouteStop } from './route.js';
 import { formatDistance, nearestStop, type useLocationAccess } from './location.js';
 import { useRouteData } from './useRouteData.js';
 
@@ -23,7 +23,8 @@ export function ArrivalDisplay({
   predictions: PredictionsResponse | null;
   failed?: boolean;
 }) {
-  const generated = predictions?.generatedAt ? Date.parse(predictions.generatedAt) : NaN;
+  const arrival = nextArrival(stop.arrivals, now);
+  const generated = Date.parse(arrival?.referenceAt ?? predictions?.generatedAt ?? '');
   const missing = failed && !predictions ? 'Previsão indisponível' : 'Sem previsão no momento';
   if (!Number.isFinite(generated)) return <span className="secondary">{missing}</span>;
   if (now - generated >= 300_000) {
@@ -37,13 +38,18 @@ export function ArrivalDisplay({
       <span className="secondary">Sem previsão no momento</span>
     );
   }
-  const arrival = nextArrival(stop.arrivals, now);
   const remaining = arrival ? remainingTime(arrival.arrivalAt, now) : null;
   if (!arrival || !remaining) return <span className="secondary">Sem previsão no momento</span>;
   return (
     <div className="arrival">
       <strong className="minutes">{remaining}</strong>
-      <span className="absolute-time">{displayClock(arrival.arrivalAt)}</span>
+      <span className="absolute-time">Chegada às {displayClock(arrival.arrivalAt)}</span>
+      {arrival.estimated && (
+        <span className="secondary">
+          Estimativa calculada
+          {arrival.estimateMethod === 'fixed' ? ' · 1 min por parada' : ' · tempo programado'}
+        </span>
+      )}
     </div>
   );
 }
@@ -52,16 +58,32 @@ export function Results({ line, onBack, onRemoved, locationAccess }: Props) {
   const { data, now, loading, retrying, retry } = useRouteData(line, onRemoved);
   const { location, status: locationState, findLocation } = locationAccess;
   const title = useRef<HTMLHeadingElement>(null);
+  const locationSummary = useRef<HTMLElement>(null);
+  const requestedLocation = useRef(false);
+  useEffect(() => {
+    if (locationState === 'loading' || !requestedLocation.current) return;
+    requestedLocation.current = false;
+    if (locationState === 'success') locationSummary.current?.focus();
+  }, [locationState]);
   useEffect(() => {
     title.current?.focus();
   }, []);
 
-  const stops = mergeStops(data.stops, data.predictions?.predictions ?? []);
+  const stops = estimateArrivals(
+    mergeStops(data.stops, data.predictions?.predictions ?? [], data.sequence),
+    data.sequence,
+    data.referencePredictions,
+    now,
+    data.travelSeconds,
+  );
   const closest = location && data.stopsLoaded ? nearestStop(location, stops) : null;
   const fullCoverage = data.coverage === 'scheduled';
   const nearestLabel = fullCoverage ? 'Ponto mais próximo' : 'Ponto monitorado mais próximo';
   const failed = data.stopsFailed || data.predictionsFailed;
-  const reference = data.predictions?.generatedAt;
+  const hasEstimates = stops.some((stop) => stop.arrivals.some((arrival) => arrival.estimated));
+  const reference = hasEstimates
+    ? data.referencePredictions?.generatedAt
+    : data.predictions?.generatedAt;
   const outdated =
     !!reference &&
     (data.predictions?.stale || data.predictionsFailed || now - Date.parse(reference) >= 90_000);
@@ -81,46 +103,51 @@ export function Results({ line, onBack, onRemoved, locationAccess }: Props) {
         <button className="back" onClick={onBack}>
           <span aria-hidden="true">←</span> Voltar
         </button>
-        <span className="secondary">Rastreamento de ônibus</span>
       </header>
       <div className="results-layout">
         <section className="line-summary" aria-labelledby="line-title">
-          <span className="secondary">Linha</span>
           <h1 id="line-title" tabIndex={-1} ref={title}>
             {line.code}
           </h1>
-          <span className="secondary">Sentido</span>
           <p className="line-destination">
-            {line.destination}
+            Sentido {line.destination}
             {line.circular ? ' · Circular' : ''}
           </p>
           {data.circular && <p className="secondary">Itinerário circular completo.</p>}
           {closest && (
             <section className="nearest-summary" aria-labelledby="nearest-title">
               <h2 id="nearest-title">{nearestLabel}</h2>
-              {display(closest.stop)}
               <p className="nearest-name">{closest.stop.name}</p>
+              {display(closest.stop)}
               {closest.stop.name !== closest.stop.address && (
                 <p>{closest.stop.address ?? 'Endereço indisponível'}</p>
               )}
+            </section>
+          )}
+          <details className="location-details" open={!closest || undefined}>
+            <summary ref={locationSummary}>Localização e distância</summary>
+            <button
+              className="location-action"
+              aria-disabled={locationState === 'loading'}
+              onClick={() => {
+                if (locationState !== 'loading') {
+                  requestedLocation.current = true;
+                  findLocation();
+                }
+              }}
+            >
+              {locationState === 'loading'
+                ? 'Buscando localização…'
+                : location
+                  ? 'Atualizar localização'
+                  : 'Encontrar ponto mais próximo'}
+            </button>
+            {closest && (
               <p className="secondary">
                 Distância aproximada em linha reta: {formatDistance(closest.distance)}
               </p>
-            </section>
-          )}
-          <button
-            className="location-action"
-            aria-disabled={locationState === 'loading'}
-            onClick={() => {
-              if (locationState !== 'loading') findLocation();
-            }}
-          >
-            {locationState === 'loading'
-              ? 'Buscando localização…'
-              : location
-                ? 'Atualizar localização'
-                : 'Encontrar ponto mais próximo'}
-          </button>
+            )}
+          </details>
           <div role="status" aria-live="polite" className="location-status">
             {locationState === 'error' && (
               <p className="feedback-error">
@@ -152,9 +179,6 @@ export function Results({ line, onBack, onRemoved, locationAccess }: Props) {
         </section>
         <section aria-labelledby="stops-title" className="stops-section">
           <h2 id="stops-title">{fullCoverage ? 'Paradas da linha' : 'Paradas monitoradas'}</h2>
-          <p className="secondary">
-            {fullCoverage ? 'Previsões disponíveis nos pontos monitorados' : 'Previsão de chegada'}
-          </p>
           {!fullCoverage && !loading && (
             <p className="secondary">
               Cobertura parcial: outras paradas podem estar mais próximas.

@@ -1,0 +1,94 @@
+import { describe, expect, it } from 'vitest';
+import { estimateArrivals, mergeStops, nextArrival } from '../src/client/route.js';
+import type { PredictionsResponse, Stop } from '../src/shared/contracts.js';
+
+const now = Date.parse('2026-12-27T12:00:00Z');
+const stops: Stop[] = ['1', '2', '3'].map((id) => ({
+  id,
+  name: id,
+  address: null,
+  latitude: 0,
+  longitude: 0,
+}));
+const reference: PredictionsResponse = {
+  generatedAt: new Date(now).toISOString(),
+  fetchedAt: new Date(now).toISOString(),
+  stale: false,
+  predictions: [
+    {
+      stopId: '2',
+      name: '2',
+      latitude: 0,
+      longitude: 0,
+      arrivals: [{ vehicleId: '100', arrivalAt: new Date(now + 120_000).toISOString() }],
+    },
+  ],
+};
+
+describe('TC-05-06/07 — fallback fixo autorizado na #58', () => {
+  it('usa sequência real e um minuto por trecho, preservando ETA oficial', () => {
+    const merged = mergeStops(stops, reference.predictions, ['3', '2', '1']);
+    const estimated = estimateArrivals(merged, ['3', '2', '1'], reference, now);
+    expect(estimated.map((stop) => stop.id)).toEqual(['3', '2', '1']);
+    expect(estimated[0]?.arrivals[0]).toMatchObject({
+      estimated: true,
+      arrivalAt: new Date(now + 60_000).toISOString(),
+    });
+    expect(estimated[1]?.arrivals[0]?.estimated).toBeUndefined();
+    expect(estimated[2]?.arrivals[0]).toMatchObject({
+      estimated: true,
+      arrivalAt: new Date(now + 180_000).toISOString(),
+      referenceAt: reference.generatedAt,
+    });
+  });
+  it('prioriza tempos relativos GTFS e usa um minuto quando o perfil está ausente ou inválido', () => {
+    const merged = mergeStops(stops, reference.predictions);
+    const timed = estimateArrivals(merged, ['1', '2', '3'], reference, now, [0, 90, 300]);
+    expect(timed[2]?.arrivals[0]).toMatchObject({
+      estimateMethod: 'schedule',
+      arrivalAt: new Date(now + 330_000).toISOString(),
+    });
+    const fixed = estimateArrivals(merged, ['1', '2', '3'], reference, now, [0, 100, 90]);
+    expect(fixed[2]?.arrivals[0]).toMatchObject({
+      estimateMethod: 'fixed',
+      arrivalAt: new Date(now + 180_000).toISOString(),
+    });
+  });
+  it('preserva referência durante falha e expira aos cinco minutos sem renovar sua idade', () => {
+    const merged = mergeStops(stops, []);
+    expect(
+      estimateArrivals(merged, ['1', '2', '3'], reference, now + 60_000)[0]?.arrivals[0]?.estimated,
+    ).toBe(true);
+    expect(estimateArrivals(merged, ['1', '2', '3'], reference, now + 300_000)).toEqual(merged);
+    expect(estimateArrivals(merged, ['1', '2', '3'], null, now)).toEqual(merged);
+    expect(estimateArrivals(merged, undefined, reference, now)).toEqual(merged);
+  });
+  it('não inventa nova volta nem associa ocorrências ambíguas', () => {
+    const merged = mergeStops(stops, []);
+    expect(estimateArrivals(merged, ['1', '2', '1', '3'], reference, now)).toEqual(merged);
+    const closed = estimateArrivals(merged, ['1', '2', '3', '1'], reference, now);
+    expect(closed[0]?.arrivals).toEqual([]);
+    expect(closed[2]?.arrivals[0]?.estimated).toBe(true);
+    expect(
+      nextArrival(
+        estimateArrivals(merged, ['1', '2', '3'], reference, now + 180_001)[0]!.arrivals,
+        now + 180_001,
+      ),
+    ).toBeUndefined();
+  });
+  it('escolhe ônibus futuro mais próximo e mantém previsões oficiais mesmo com estimativa menor', () => {
+    const second = structuredClone(reference);
+    second.predictions[0]!.arrivals.push({
+      vehicleId: '200',
+      arrivalAt: new Date(now + 90_000).toISOString(),
+    });
+    const estimated = estimateArrivals(
+      mergeStops(stops, second.predictions),
+      ['1', '2', '3'],
+      second,
+      now,
+    );
+    expect(nextArrival(estimated[2]!.arrivals, now)?.vehicleId).toBe('200');
+    expect(estimated[1]?.arrivals.every((arrival) => !arrival.estimated)).toBe(true);
+  });
+});

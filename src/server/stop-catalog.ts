@@ -9,10 +9,19 @@ interface CatalogStop {
   longitude: number;
 }
 type CatalogRow = [id: string, address: string, latitude: number, longitude: number];
-type RouteRow = [code: string, destination: string, stopIds: string[], loop?: boolean];
+type RouteRow = [
+  code: string,
+  destination: string,
+  stopIds: string[],
+  loop?: boolean,
+  sequence?: string[] | null,
+  travelSeconds?: number[] | null,
+];
 interface RouteStops {
   stops: Stop[];
   circular: boolean;
+  sequence?: string[];
+  travelSeconds?: number[];
 }
 const MAX_MATCH_DISTANCE_METERS = 50;
 
@@ -48,7 +57,7 @@ export class StopCatalog {
     for (const id of ambiguous) this.stops.delete(id);
     const ambiguousRoutes = new Set<string>();
     const seenRoutes = new Set<string>();
-    for (const [code, destination, ids, loop] of routes) {
+    for (const [code, destination, ids, loop, sequence, travelSeconds] of routes) {
       const key = routeKey(code, destination);
       if (seenRoutes.has(key)) ambiguousRoutes.add(key);
       seenRoutes.add(key);
@@ -58,7 +67,29 @@ export class StopCatalog {
         if (stop) stops.push({ id, name: stop.address, ...stop });
       }
       if (stops.length && stops.length === ids.length)
-        this.routes.set(key, { stops, circular: loop === true });
+        this.routes.set(key, {
+          stops,
+          circular: loop === true,
+          ...(sequence &&
+          sequence.length > 1 &&
+          new Set(sequence).size === ids.length &&
+          sequence.every((id) => ids.includes(id))
+            ? {
+                sequence,
+                ...(travelSeconds &&
+                travelSeconds.length === sequence.length &&
+                travelSeconds[0] === 0 &&
+                travelSeconds.every(
+                  (value, index) =>
+                    Number.isFinite(value) &&
+                    value >= 0 &&
+                    (index === 0 || value > travelSeconds[index - 1]!),
+                )
+                  ? { travelSeconds }
+                  : {}),
+              }
+            : {}),
+        });
     }
     for (const key of ambiguousRoutes) this.routes.delete(key);
   }
@@ -114,7 +145,15 @@ export function loadStopCatalog(path = resolve('data/sptrans-stops.json')): Stop
         ? data.routes.filter(
             (row): row is RouteRow =>
               Array.isArray(row) &&
-              (row.length === 3 || (row.length === 4 && typeof row[3] === 'boolean')) &&
+              (row.length === 3 ||
+                ((row.length === 4 || row.length === 5 || row.length === 6) &&
+                  typeof row[3] === 'boolean')) &&
+              (row.length < 5 ||
+                row[4] === null ||
+                (Array.isArray(row[4]) && row[4].every((id) => typeof id === 'string'))) &&
+              (row.length < 6 ||
+                row[5] === null ||
+                (Array.isArray(row[5]) && row[5].every((value) => typeof value === 'number'))) &&
               typeof row[0] === 'string' &&
               typeof row[1] === 'string' &&
               Array.isArray(row[2]) &&

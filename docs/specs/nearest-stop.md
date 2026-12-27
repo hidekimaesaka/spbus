@@ -13,7 +13,7 @@ A primeira ação Encontrar ponto mais próximo usa getCurrentPosition após sel
 Coordenadas em memória exclusivamente no navegador, nenhuma transmissão/persistência. Depois de autorização bem-sucedida, a posição em memória é reaproveitada nas pesquisas seguintes, com atualização voluntária. Somente a preferência booleana de uso da localização é persistida; ao reabrir uma consulta com essa preferência, solicitar posição atual uma vez. Após falha ou negação, nova tentativa depende de ação voluntária. Ação acessível por toque/teclado. Aplicam-se [acessibilidade](../design/accessibility.md), [contratos](../architecture/data-flow.md) e estratégia de testes.
 
 ## Fluxo principal
-Selecionar → reutilizar posição autorizada ou solicitar localização contextual na primeira utilização → calcular → resumo invertido acima da lista, rótulo Ponto mais próximo. Se a associação GTFS for indisponível ou ambígua, usar rótulo Ponto monitorado mais próximo e informar cobertura parcial.
+Selecionar → reutilizar posição autorizada ou solicitar localização contextual na primeira utilização → calcular → resumo destacado acima da lista, rótulo Ponto mais próximo. Se a associação GTFS for indisponível ou ambígua, usar rótulo Ponto monitorado mais próximo e informar cobertura parcial.
 
 ## Fluxos alternativos
 Negada/timeout/indisponível: Não foi possível acessar sua localização, permitir nova tentativa voluntária; sem coordenada válida: Ponto mais próximo indisponível. Lista permanece usável.
@@ -27,7 +27,7 @@ Empates, ponto sem previsão, usuário distante, coordenadas nulas ou inválidas
 |---|---|---|---|
 | AC-04-01 | três paradas válidas do sentido, incluindo uma sem monitoramento, e localização | calcular | menor distância com destaque e rótulo |
 | AC-04-02 | permissão negada | solicitar | lista continua acessível, mensagem e ação voluntária |
-| AC-04-03 | parada mais próxima sem ETA | calcular | destaque com Sem previsão no momento |
+| AC-04-03 | parada mais próxima sem ETA | calcular | destaque com estimativa identificada quando SPEC-005 permitir, ou Sem previsão no momento |
 | AC-04-04 | coordenadas inválidas ou empate | calcular | ignorar inválidas e resolver empate por ID |
 
 ## Dependências
@@ -38,3 +38,5 @@ DES-001, DES-002, DES-003. IDs e limitações em [design review](../design/desig
 
 ## Questões pendentes
 Precisão e limiar propostos serão revisados em teste de usabilidade.
+
+DEC-019 / #58 prioriza nome, minutos e horário no resumo do ponto próximo. Distância e ação de atualizar localização ficam em detalhes expansíveis, mantendo aviso de falha/precisão visível. A seleção do ponto continua independente de ter ETA.
