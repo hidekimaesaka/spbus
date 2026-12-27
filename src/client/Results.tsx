@@ -37,8 +37,12 @@ export function ArrivalDisplay({
       return scheduledRemaining ? (
         <div className="arrival scheduled-arrival">
           <strong className="minutes">{scheduledRemaining}</strong>
-          <span className="absolute-time">Previsão programada às {displayClock(scheduledArrival)}</span>
-          <span className="secondary">Horário aproximado da programação · sem confirmação em tempo real</span>
+          <span className="absolute-time">
+            Previsão programada às {displayClock(scheduledArrival)}
+          </span>
+          <span className="secondary">
+            Horário aproximado da programação · sem confirmação em tempo real
+          </span>
         </div>
       ) : (
         <span className="secondary">{missing}</span>
@@ -64,8 +68,12 @@ export function ArrivalDisplay({
       return scheduledRemaining ? (
         <div className="arrival scheduled-arrival">
           <strong className="minutes">{scheduledRemaining}</strong>
-          <span className="absolute-time">Previsão programada às {displayClock(scheduledArrival)}</span>
-          <span className="secondary">Horário aproximado da programação · sem confirmação em tempo real</span>
+          <span className="absolute-time">
+            Previsão programada às {displayClock(scheduledArrival)}
+          </span>
+          <span className="secondary">
+            Horário aproximado da programação · sem confirmação em tempo real
+          </span>
         </div>
       ) : (
         <span className="secondary">{missing}</span>

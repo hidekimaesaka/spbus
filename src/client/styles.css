@@ -394,8 +394,12 @@ summary:focus-visible {
   }
 }
 @keyframes pulse-gps {
-  from { transform: scale(1); }
-  to { transform: scale(1.15); }
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.15);
+  }
 }
 
 /* Gray scheduled time */
