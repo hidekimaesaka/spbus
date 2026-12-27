@@ -9,6 +9,7 @@ import { ApiError, limited } from './errors.js';
 import { Cache } from './cache.js';
 import { normalizeLines, normalizeStops, normalizePredictions } from './normalization.js';
 import { loadStopCatalog, type StopCatalog } from './stop-catalog.js';
+import { loadSchedules, scheduleFor } from './schedules.js';
 
 interface AppOptions {
   client?: Pick<SptransClient, 'get'>;
@@ -47,6 +48,7 @@ export async function buildApp(options: AppOptions = {}) {
     );
   });
   const stopCatalog = options.stopCatalog ?? loadStopCatalog();
+  const schedules = options.stopCatalog ? new Map() : loadSchedules();
   const client =
     options.client ??
     new SptransClient({
@@ -139,6 +141,7 @@ export async function buildApp(options: AppOptions = {}) {
             if (route)
               return {
                 ...route,
+                schedules: scheduleFor(schedules, code, destination),
                 coverage: 'scheduled',
                 order: route.sequence ? 'itinerary' : 'unknown',
               } satisfies StopsResponse;

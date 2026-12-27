@@ -49,6 +49,55 @@ describe('TC-MVP-01 — frescor da previsão no acompanhamento', () => {
     expect(screen.queryByText('5 min')).toBeNull();
     expect(screen.getByText(displayClock(stop.arrivals[0]!.arrivalAt))).toBeTruthy();
   });
+  it('retira o indicador GPS quando a captura deixa de ser recente', () => {
+    const tracked = {
+      ...stop,
+      arrivals: [
+        {
+          ...stop.arrivals[0]!,
+          tracking: {
+            gpsAssociation: true as const,
+            positionCapturedAt: new Date(at).toISOString(),
+          },
+        },
+      ],
+    };
+    const view = render(<ArrivalDisplay stop={tracked} now={at} predictions={predictions} />);
+    expect(screen.getByLabelText('Chegada rastreada por GPS')).toBeTruthy();
+    view.rerender(
+      <ArrivalDisplay
+        stop={tracked}
+        now={at + 90_000}
+        predictions={{ ...predictions, generatedAt: new Date(at + 90_000).toISOString() }}
+      />,
+    );
+    expect(screen.queryByLabelText('Chegada rastreada por GPS')).toBeNull();
+  });
+  it('mostra programação identificada quando não há previsão e preserva prioridade ao vivo', () => {
+    const scheduled = new Date(at + 720_000).toISOString();
+    const view = render(
+      <ArrivalDisplay
+        stop={{ ...stop, arrivals: [] }}
+        now={at}
+        predictions={null}
+        scheduledArrival={scheduled}
+      />,
+    );
+    expect(
+      screen.getByText('Horário aproximado da programação · sem confirmação em tempo real'),
+    ).toBeTruthy();
+    expect(screen.getByText(displayClock(scheduled)).closest('.scheduled-arrival')).toBeTruthy();
+    view.rerender(
+      <ArrivalDisplay
+        stop={stop}
+        now={at}
+        predictions={predictions}
+        scheduledArrival={scheduled}
+      />,
+    );
+    expect(screen.getByText('6 min')).toBeTruthy();
+    expect(screen.queryByText(displayClock(scheduled))).toBeNull();
+  });
   it('respeita stale e retoma a contagem quando chega referência fresca', () => {
     const view = render(<ArrivalDisplay stop={stop} now={at} predictions={predictions} stale />);
     expect(screen.getByText('Previsão desatualizada')).toBeTruthy();

@@ -13,6 +13,7 @@ from pathlib import Path
 import urllib.request
 import zipfile
 from route_patterns import build as build_patterns, write as write_patterns
+from schedules import write as write_schedules
 
 SOURCE = "https://www.sptrans.com.br/umbraco/Surface/PerfilDesenvolvedor/BaixarGTFS?memberName=sptrans"
 ROOT = Path(__file__).resolve().parents[1]
@@ -169,6 +170,11 @@ if not rows:
     raise ValueError("No usable stops in archive")
 destination = args.output or ROOT / "data" / "sptrans-stops.json"
 destination.parent.mkdir(parents=True, exist_ok=True)
+schedule_temporary = destination.with_name(destination.name + '.schedules.tmp')
+write_schedules(pattern_snapshot, schedule_temporary)
+schedule_sha = hashlib.sha256(schedule_temporary.read_bytes()).hexdigest()
+schedule_destination = destination.with_name(f'sptrans-schedules-{schedule_sha}.json.gz')
+schedule_temporary.replace(schedule_destination)
 pattern_temporary = destination.with_name(destination.name + '.patterns.tmp')
 write_patterns(pattern_snapshot, pattern_temporary)
 pattern_sha = hashlib.sha256(pattern_temporary.read_bytes()).hexdigest()
@@ -179,6 +185,7 @@ metadata = {
     "archiveSha256": archive_sha,
     "count": len(rows),
     "patternsFile": f"sptrans-patterns-{archive_sha}-{pattern_sha}.json.gz",
+    "schedulesFile": schedule_destination.name,
 }
 pattern_destination = destination.with_name(metadata['patternsFile'])
 if destination.exists():
@@ -189,6 +196,7 @@ if destination.exists():
                 and previous.get("stops") == sorted(rows.values(), key=lambda row: int(row[0]))
                 and previous.get("routes") == routes
                 and previous.get("metadata", {}).get("patternsFile") == metadata["patternsFile"]
+                and previous.get("metadata", {}).get("schedulesFile") == metadata["schedulesFile"]
                 and pattern_destination.exists()
                 and hashlib.sha256(pattern_destination.read_bytes()).hexdigest() == pattern_sha):
             pattern_temporary.unlink()

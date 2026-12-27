@@ -17,6 +17,7 @@ export interface Stop {
 export interface Arrival {
   vehicleId: string;
   arrivalAt: string;
+  tracking?: { gpsAssociation: true; positionCapturedAt: string };
 }
 
 export interface StopPrediction {
@@ -31,8 +32,15 @@ export interface StopPrediction {
 export interface LinesResponse {
   lines: Line[];
 }
+export interface ScheduleTrip {
+  service: [boolean, boolean, boolean, boolean, boolean, boolean, boolean, string, string];
+  frequencies: [number, number, number, boolean][];
+  stops: Record<string, number>;
+  exceptions: [string, 1 | 2][];
+}
 export interface StopsResponse {
   stops: Stop[];
+  schedules?: ScheduleTrip[];
   coverage: 'monitored' | 'scheduled';
   circular?: boolean;
   order: 'unknown' | 'itinerary';

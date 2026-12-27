@@ -10,6 +10,7 @@ interface RouteData {
   circular: boolean;
   sequence?: string[];
   travelSeconds?: number[];
+  schedules?: StopsResponse['schedules'];
   predictions: PredictionsResponse | null;
   referencePredictions: PredictionsResponse | null;
   stopsLoaded: boolean;
@@ -69,6 +70,7 @@ export function useRouteData(line: Line, onRemoved: () => void) {
               circular: response.circular === true,
               sequence: response.sequence,
               travelSeconds: response.travelSeconds,
+              schedules: response.schedules,
               stopsLoaded: true,
               stopsFailed: false,
             }));
