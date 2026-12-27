@@ -94,7 +94,8 @@ test('TC-01/02/03/04/05/06: busca, seleção, previsão, localização e restaur
   const nearest = page.getByRole('region', { name: 'Ponto monitorado mais próximo' });
   await expect(nearest).toContainText('Parada Alfa');
   await expect(nearest).toContainText('6 min');
-  await expect(nearest).toContainText('Menos de 10 m');
+  await page.getByText('Localização e distância', { exact: true }).click();
+  await expect(page.getByText(/Distância aproximada em linha reta: Menos de 10 m/)).toBeVisible();
   await expect(page.getByText('Sem previsão no momento')).toBeVisible();
   await page.getByRole('button', { name: 'Voltar' }).click();
   await page.getByRole('combobox').fill('175');
@@ -105,6 +106,7 @@ test('TC-01/02/03/04/05/06: busca, seleção, previsão, localização e restaur
   await page.reload();
   await expect(page.getByRole('heading', { name: '175T-10' })).toBeVisible();
   await expect(nearest).toContainText('Parada Alfa');
+  await page.getByText('Localização e distância', { exact: true }).click();
   await expect(page.getByRole('button', { name: 'Atualizar localização' })).toBeVisible();
   expect(await page.evaluate(() => sessionStorage.getItem('locationRequests'))).toBe('2');
   await page.getByRole('button', { name: 'Voltar' }).click();
@@ -219,7 +221,7 @@ test('TC-UI-03: sugestões roláveis com viewport reduzido e toque', async ({ pa
   await expect(input).toBeFocused();
   await page.getByRole('option', { name: /Destino 10$/ }).scrollIntoViewIfNeeded();
   await page.getByRole('option', { name: /Destino 10$/ }).tap();
-  await expect(page.getByText('Destino 10', { exact: true })).toBeVisible();
+  await expect(page.getByText('Sentido Destino 10', { exact: true })).toBeVisible();
 });
 
 test('GTFS: endereço de parada presente apenas nas previsões aparece no resumo e lista', async ({
@@ -278,7 +280,8 @@ test('TC-04-01/03: ponto físico mais próximo do sentido, mesmo sem previsão',
   const nearest = page.getByRole('region', { name: 'Ponto mais próximo' });
   await expect(nearest).toContainText('Parada Beta');
   await expect(nearest).toContainText('Sem previsão no momento');
-  await expect(nearest).toContainText('Menos de 10 m');
+  await page.getByText('Localização e distância', { exact: true }).click();
+  await expect(page.getByText(/Distância aproximada em linha reta: Menos de 10 m/)).toBeVisible();
   expect(
     (
       await new AxeBuilder({ page })
@@ -290,4 +293,80 @@ test('TC-04-01/03: ponto físico mais próximo do sentido, mesmo sem previsão',
   await page.getByRole('button', { name: 'Atualizar localização' }).click();
   await expect(nearest).toContainText('Parada Alfa');
   await expect(nearest).toContainText('6 min');
+});
+
+test('TC-05-06/07/08: estimativa no ponto próximo, falha, expiração e prioridade ao vivo', async ({
+  page,
+  context,
+}) => {
+  await page.clock.install();
+  const generated = Date.now();
+  let empty = false;
+  let official = false;
+  await context.grantPermissions(['geolocation']);
+  await context.setGeolocation({ latitude: -23.56, longitude: -46.64, accuracy: 10 });
+  await mockApi(page);
+  await page.route('**/api/lines/*/stops?*', (route) =>
+    route.fulfill({
+      json: {
+        stops,
+        coverage: 'scheduled',
+        order: 'itinerary',
+        sequence: ['1', '2'],
+        travelSeconds: [0, 120],
+      },
+    }),
+  );
+  await page.route('**/api/lines/*/predictions', async (route) =>
+    route.fulfill({
+      json: {
+        ...response(official ? await page.evaluate(() => Date.now()) : generated),
+        predictions: empty
+          ? []
+          : official
+            ? [
+                ...response(generated).predictions,
+                {
+                  ...response(generated).predictions[0],
+                  stopId: '2',
+                  arrivals: [
+                    { vehicleId: '200', arrivalAt: new Date(generated + 600_000).toISOString() },
+                  ],
+                },
+              ]
+            : response(generated).predictions,
+      },
+    }),
+  );
+  await page.goto('/');
+  await page.getByRole('combobox').fill('175');
+  await page.getByRole('button', { name: 'Pesquisar' }).click();
+  await page.getByRole('option', { name: /Jabaquara/ }).click();
+  await page.getByRole('button', { name: 'Encontrar ponto mais próximo' }).click();
+  const nearest = page.getByRole('region', { name: 'Ponto mais próximo' });
+  await expect(nearest).toContainText('8 min');
+  await expect(nearest).toContainText('Estimativa calculada');
+  await expect(nearest).toContainText('tempo programado');
+  expect(await nearest.evaluate((el) => el.getBoundingClientRect().top)).toBeLessThan(
+    await page
+      .getByRole('heading', { name: 'Paradas da linha' })
+      .evaluate((el) => el.getBoundingClientRect().top),
+  );
+  expect(
+    (
+      await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze()
+    ).violations,
+  ).toEqual([]);
+  empty = true;
+  await page.getByRole('button', { name: 'Atualizar previsões' }).click();
+  await expect(nearest).toContainText('Estimativa calculada');
+  await page.clock.fastForward(300_000);
+  await expect(nearest).toContainText('Sem previsão no momento');
+  official = true;
+  empty = false;
+  await page.getByRole('button', { name: /Atualizar previsões|Tentar novamente/ }).click();
+  await expect(nearest).not.toContainText('Estimativa calculada');
+  await expect(nearest).toContainText('5 min');
 });

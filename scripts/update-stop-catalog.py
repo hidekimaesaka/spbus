@@ -6,6 +6,7 @@ import hashlib
 import io
 import json
 import math
+import statistics
 import unicodedata
 from datetime import datetime, timezone
 from pathlib import Path
@@ -18,6 +19,7 @@ MAX_DOWNLOAD_BYTES = 64 * 1024 * 1024
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--zip", type=Path, help="Use a previously downloaded official GTFS archive")
+parser.add_argument("--output", type=Path, help="Write a validated snapshot to this path")
 args = parser.parse_args()
 
 if args.zip:
@@ -68,6 +70,17 @@ with zipfile.ZipFile(io.BytesIO(archive)) as source:
     groups = {}
     incomplete = set()
     trip_bounds = {}
+    trip_sequences = {}
+    trip_times = {}
+
+    def seconds(value):
+        try:
+            hour, minute, second = map(int, value.split(':'))
+            if hour < 0 or not 0 <= minute < 60 or not 0 <= second < 60:
+                return None
+            return hour * 3600 + minute * 60 + second
+        except (ValueError, AttributeError):
+            return None
     with source.open('stop_times.txt') as raw:
         for record in csv.DictReader(io.TextIOWrapper(raw, encoding='utf-8-sig')):
             group = trips.get(record['trip_id'])
@@ -80,6 +93,8 @@ with zipfile.ZipFile(io.BytesIO(archive)) as source:
             groups.setdefault(group, set()).add(str(int(stop_id)))
             sequence = int(record['stop_sequence'])
             point = (sequence, str(int(stop_id)))
+            trip_sequences.setdefault(record['trip_id'], []).append(point)
+            trip_times.setdefault(record['trip_id'], {})[sequence] = seconds(record.get('arrival_time', ''))
             first, last = trip_bounds.get(record['trip_id'], (point, point))
             trip_bounds[record['trip_id']] = (min(first, point), max(last, point))
 
@@ -98,6 +113,17 @@ with zipfile.ZipFile(io.BytesIO(archive)) as source:
         decomposed = unicodedata.normalize('NFD', name.upper())
         return ' '.join(''.join(c for c in decomposed if not unicodedata.combining(c)).split())
 
+    trips_by_group = {}
+    for trip_id, group in trips.items():
+        trips_by_group.setdefault(group, []).append(trip_id)
+    sequences_by_group = {}
+    for trip_id, points in trip_sequences.items():
+        ordered = sorted(points)
+        # A repeated sequence number cannot identify an unambiguous itinerary.
+        if len({position for position, _ in ordered}) != len(ordered):
+            incomplete.add(trips[trip_id])
+        sequences_by_group.setdefault(trips[trip_id], set()).add(tuple(stop_id for _, stop_id in ordered))
+
     routes = []
     for (code, direction, headsign), ids in sorted(groups.items()):
         group = (code, direction, headsign)
@@ -105,31 +131,53 @@ with zipfile.ZipFile(io.BytesIO(archive)) as source:
             continue
         loop = len(groups_by_code[code]) == 1 and group in closed_groups
         stop_ids = sorted(ids, key=int)
-        routes.append([code, headsign, stop_ids, loop])
+        candidates = sequences_by_group.get(group, set())
+        sequence_ids = list(next(iter(candidates))) if len(candidates) == 1 else None
+        travel_seconds = None
+        if sequence_ids:
+            profiles = []
+            for trip_id in trips_by_group[group]:
+                points = sorted(trip_sequences.get(trip_id, []))
+                times = [trip_times[trip_id][position] for position, _ in points]
+                if len(times) != len(sequence_ids) or any(time is None for time in times):
+                    profiles = []
+                    break
+                intervals = [end - start for start, end in zip(times, times[1:])]
+                if any(interval <= 0 or interval > 10800 for interval in intervals):
+                    profiles = []
+                    break
+                profiles.append(intervals)
+            if profiles:
+                travel_seconds = [0]
+                for intervals in zip(*profiles):
+                    travel_seconds.append(travel_seconds[-1] + round(statistics.median(intervals)))
+        routes.append([code, headsign, stop_ids, loop, sequence_ids, travel_seconds])
         if loop:
             endpoints = [name.strip() for name in route_names.get(code, '').split(' - ')]
             if len(endpoints) == 2 and normalized_name(headsign) in map(normalized_name, endpoints):
                 for endpoint in endpoints:
                     if normalized_name(endpoint) != normalized_name(headsign):
-                        routes.append([code, endpoint, stop_ids, True])
+                        routes.append([code, endpoint, stop_ids, True, sequence_ids, travel_seconds])
 
 if not rows:
     raise ValueError("No usable stops in archive")
 metadata = {
-    "schemaVersion": 3,
+    "schemaVersion": 4,
     "source": SOURCE,
     "retrievedAt": datetime.now(timezone.utc).isoformat(timespec="seconds"),
     "archiveSha256": hashlib.sha256(archive).hexdigest(),
     "count": len(rows),
 }
-destination = ROOT / "data" / "sptrans-stops.json"
+destination = args.output or ROOT / "data" / "sptrans-stops.json"
 destination.parent.mkdir(exist_ok=True)
 # One row per line makes source refreshes reviewable while keeping a compact snapshot.
-with destination.open("w", encoding="utf-8") as out:
+temporary = destination.with_suffix(".tmp")
+with temporary.open("w", encoding="utf-8") as out:
     out.write('{"metadata":' + json.dumps(metadata, ensure_ascii=False, separators=(",", ":")) + ',\n"stops":[\n')
     entries = sorted(rows.values(), key=lambda r: int(r[0]))
     out.write(",\n".join(json.dumps(row, ensure_ascii=False, separators=(",", ":")) for row in entries))
     out.write('\n],\n"routes":[\n')
     out.write(",\n".join(json.dumps(row, ensure_ascii=False, separators=(",", ":")) for row in routes))
     out.write("\n]}\n")
+temporary.replace(destination)
 print(f"Catalog: {len(rows)} valid stops; {len(ambiguous)} ambiguous IDs excluded; {destination}")

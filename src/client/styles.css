@@ -257,14 +257,6 @@ input:focus-visible,
   .results-page {
     padding: 1.5rem;
   }
-  .results-layout {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-    gap: 2rem;
-  }
-  .line-summary {
-    border-right: 1px solid var(--border);
-    padding-right: 1.5rem;
-  }
   .search-page {
     padding-inline: 1.5rem;
   }
@@ -344,4 +336,30 @@ button[aria-disabled='true'] {
 
 .feedback-error {
   color: var(--error);
+}
+
+.results-page {
+  max-width: 44rem;
+}
+.line-summary h1 {
+  font-size: 1.5rem;
+}
+.line-destination {
+  font-size: 1.125rem;
+}
+.location-details {
+  margin-top: 1rem;
+}
+summary {
+  color: var(--action);
+  cursor: pointer;
+  min-height: 48px;
+  padding: 0.75rem 0;
+}
+summary:focus-visible {
+  outline: 3px solid var(--action);
+  outline-offset: 5px;
+}
+.arrival .secondary {
+  display: block;
 }

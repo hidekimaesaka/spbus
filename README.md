@@ -20,7 +20,7 @@ Aplicação web responsiva para consultar a chegada dos ônibus de São Paulo, c
 
 ![Resultado no desktop, com resumo do ponto mais próximo à esquerda e lista de paradas e previsões à direita](docs/screenshots/resultado-desktop.png)
 
-Capturas da versão anterior à paleta clara aprovada na #57, com dados, previsões de chegada e localização de demonstração.
+Capturas anteriores às revisões de paleta e hierarquia DEC-018/019, com dados, previsões de chegada e localização de demonstração.
 
 ## Sumário
 
@@ -49,7 +49,7 @@ O público prioritário são pessoas idosas, que devem conseguir fazer a consult
 
 O MVP contempla a pesquisa por código completo ou parcial, escolha do sentido, lista de paradas do sentido, endereços disponíveis, previsões de chegada, localização opcional, distância aproximada e restauração da última linha selecionada.
 
-Login, cadastro, perfis, menus complexos, onboarding obrigatório, mapas, roteamento a pé, planejamento de viagens e cálculo próprio de previsões estão fora do escopo inicial.
+Login, cadastro, perfis, menus complexos, onboarding obrigatório, mapas, roteamento a pé, e planejamento de viagens estão fora do escopo inicial. A DEC-019 aprova estimativas complementares identificadas, conforme SPEC-005.
 
 O GTFS oficial fornece as paradas físicas do sentido escolhido quando código e destino têm correspondência inequívoca. O Olho Vivo fornece previsões, restritas aos pontos monitorados, e complementa a lista com pontos previstos. Ausência de correspondência GTFS implica cobertura parcial explícita, com o rótulo “Ponto monitorado mais próximo”. Consulte [ADR-0006](docs/architecture/adr/0006-gtfs-stop-catalog.md).
 
@@ -83,7 +83,7 @@ A busca é acionada a partir de dois caracteres, usa debounce de 350 ms e aprese
 
 ### Resultado
 
-O resultado identifica a linha e o destino selecionados. No resumo da parada próxima, o tempo restante recebe o maior destaque, acompanhado do horário previsto, endereço, distância e indicador de atualização. A lista das demais paradas utiliza informações reais disponíveis do sentido selecionado.
+O resultado identifica a linha e o destino selecionados. No resumo da parada próxima, o tempo restante recebe o maior destaque, acompanhado do horário previsto, endereço, distância e indicador de atualização. A lista das demais paradas aparece abaixo do resumo, em coluna única, com informações do sentido selecionado.
 
 Exemplo ilustrativo de conteúdo:
 
@@ -169,7 +169,7 @@ As dimensões são das imagens rasterizadas. Família e tamanho tipográficos ex
 
 Fonte proposta e aprovada: Atkinson Hyperlegible Next, com fallback para fonte sem serifa do sistema. Os controles terão áreas de interação de pelo menos 48 × 48 CSS px. Os minutos recebem maior escala visual do que o horário absoluto.
 
-No mobile, o resumo do ponto fica antes da lista. No desktop, quando houver espaço, resumo e lista ficam lado a lado. O layout deve refluir para uma coluna, guardar a ordem semântica e acomodar textos extensos.
+No mobile, o resumo do ponto fica antes da lista. No desktop, o resumo também precede a lista, em coluna única. O layout deve refluir para uma coluna, guardar a ordem semântica e acomodar textos extensos.
 
 ### Acessibilidade
 
@@ -480,3 +480,7 @@ O [runbook de deployment](docs/architecture/deployment.md) descreve Docker, Azur
 - [Área do desenvolvedor da SPTrans](https://www.sptrans.com.br/desenvolvedores/)
 - [WCAG 2.2 — W3C](https://www.w3.org/TR/WCAG22/)
 - [Arquivo visual spbus no Penpot](https://design.penpot.app/?screen=workspace&team-id=abd6e11f-0a53-80b6-8009-1e528f244652&file-id=abd6e11f-0a53-80b6-8009-1e541f48d754&page-id=abd6e11f-0a53-80b6-8009-1e541f48d755)
+
+### Estimativas complementares e atualização cadastral
+
+A previsão Olho Vivo tem prioridade. Sem ETA por parada, uma referência oficial recente pode alimentar cálculo pelos tempos programados do percurso GTFS; quando esses tempos faltarem, o fallback aprovado usa 1 minuto por trecho. A tela identifica a origem calculada e a referência expira em cinco minutos. Cadastro estático tem atualização bimestral por PR revisável e disparo manual. Consulte [SPEC-005](docs/specs/arrival-predictions.md), [ADR-0006](docs/architecture/adr/0006-gtfs-stop-catalog.md) e a [pesquisa sobre Google Maps, Moovit e SPTrans](docs/architecture/live-transit-research.md).

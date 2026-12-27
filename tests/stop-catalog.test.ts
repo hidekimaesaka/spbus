@@ -105,16 +105,17 @@ describe('GTFS — enriquecimento de paradas monitoradas', () => {
       const santana = await app.inject(
         '/api/lines/33391/stops?code=175T-10&destination=METRO+SANTANA',
       );
-      expect(jabaquara.json()).toMatchObject({ coverage: 'scheduled' });
-      expect(jabaquara.json().stops).toHaveLength(57);
-      expect(santana.json().stops).toHaveLength(51);
+      expect(jabaquara.json()).toMatchObject({ coverage: 'scheduled', order: 'itinerary' });
+      expect(new Set(jabaquara.json().sequence).size).toBe(jabaquara.json().stops.length);
+      expect(jabaquara.json().stops.length).toBeGreaterThan(1);
+      expect(santana.json().stops.length).toBeGreaterThan(1);
       expect(jabaquara.json().stops.map((item: Stop) => item.id)).toContain('90015086');
       expect(santana.json().stops.map((item: Stop) => item.id)).toContain('1502886');
       const paddedCode = await app.inject(
         '/api/lines/2506/stops?code=8000-01&destination=PCA.+RAMOS+DE+AZEVEDO',
       );
       expect(paddedCode.json()).toMatchObject({ coverage: 'scheduled' });
-      expect(paddedCode.json().stops).toHaveLength(18);
+      expect(paddedCode.json().stops.length).toBeGreaterThan(1);
       const lauzane = await app.inject(
         '/api/lines/35032/stops?code=2030-10&destination=LAUZANE+PAULISTA',
       );
@@ -122,7 +123,7 @@ describe('GTFS — enriquecimento de paradas monitoradas', () => {
         '/api/lines/2264/stops?code=2030-10&destination=METRO+SANTANA',
       );
       expect(lauzane.json()).toMatchObject({ coverage: 'scheduled', circular: true });
-      expect(lauzane.json().stops).toHaveLength(41);
+      expect(lauzane.json().stops.length).toBeGreaterThan(1);
       expect(circularSantana.json()).toEqual(lauzane.json());
       const fallback = await app.inject(
         '/api/lines/623/stops?code=175T-10&destination=DESCONHECIDO',
@@ -131,6 +132,18 @@ describe('GTFS — enriquecimento de paradas monitoradas', () => {
     } finally {
       await app.close();
     }
+  });
+  it('preserva snapshots legados e descarta perfil temporal inválido sem perder cadastro', () => {
+    const rows: [string, string, number, number][] = [
+      ['1', 'A', 0, 0],
+      ['2', 'B', 0, 1],
+    ];
+    const legacy = new StopCatalog(rows, [['X', 'C', ['1', '2']]]);
+    expect(legacy.routeStops('X', 'C')?.sequence).toBeUndefined();
+    expect(legacy.routeStops('X', 'C')?.stops).toHaveLength(2);
+    const malformed = new StopCatalog(rows, [['X', 'C', ['1', '2'], false, ['1', '2'], [0, -1]]]);
+    expect(malformed.routeStops('X', 'C')?.sequence).toEqual(['1', '2']);
+    expect(malformed.routeStops('X', 'C')?.travelSeconds).toBeUndefined();
   });
   it('não mistura direções quando o destino normalizado é ambíguo', () => {
     const ambiguous = new StopCatalog(

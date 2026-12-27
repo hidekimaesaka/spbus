@@ -88,3 +88,7 @@ REQ-002/003/014/015 → SPEC-002 / DES-003 → [#56](https://github.com/hidekima
 ## Hierarquia por cores
 
 REQ-014/015 → DES-001/002/003 / DEC-018 → [#57](https://github.com/hidekimaesaka/spbus/issues/57) → AC-UI-01/02/03/04 → TC-UI em `e2e/journey.spec.ts`. Cobertura axe inclui opção ativa e falhas de busca/localização. Avaliação humana permanece na #39.
+
+## Tracking e estimativas complementares
+
+REQ-004/006/007/009/010/013/014/015 → SPEC-003/004/005 / DES-001/002 / DEC-019 → [#58](https://github.com/hidekimaesaka/spbus/issues/58) → AC-05-06/07/08, AC-04-03, AC-UI → TC-05-06/07/08, TC-UI, `tests/test_update_stop_catalog.py`. Cadastro schema 4 e workflow de revisão bimestral vinculados ao ADR-0006. [Pesquisa de fontes e evolução por posição](architecture/live-transit-research.md).
