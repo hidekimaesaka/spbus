@@ -92,3 +92,7 @@ REQ-014/015 → DES-001/002/003 / DEC-018 → [#57](https://github.com/hidekimae
 ## Tracking e estimativas complementares
 
 REQ-004/006/007/009/010/013/014/015 → SPEC-003/004/005 / DES-001/002 / DEC-019 → [#58](https://github.com/hidekimaesaka/spbus/issues/58) → AC-05-06/07/08, AC-04-03, AC-UI → TC-05-06/07/08, TC-UI, `tests/test_update_stop_catalog.py`. Cadastro schema 4 e workflow de revisão bimestral vinculados ao ADR-0006. [Pesquisa de fontes e evolução por posição](architecture/live-transit-research.md).
+
+## Evolução por posição e percurso
+
+REQ-004/006/007/009/010/013/014/015 → [SPEC-007](specs/vehicle-tracking.md) / DES-001/002 → TRK-001 a TRK-006 / #62 a #67 → AC-07-01 a AC-07-06 → TC-07-01 a TC-07-06 planejados. Base implementada em #58 / DEC-019. As dependências nativas e critérios das issues orientam a execução.
