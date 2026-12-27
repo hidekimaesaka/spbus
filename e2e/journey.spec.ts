@@ -373,3 +373,49 @@ test('TC-05-06/07/08: estimativa no ponto próximo, falha, expiração e priorid
   await expect(nearest).not.toContainText('Estimativa calculada');
   await expect(nearest).toContainText('5 min');
 });
+
+test('MVP: programação GTFS e indicador de GPS na linha selecionada', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-27T12:00:00Z'));
+  await page.route('**/api/lines?*', (route) => route.fulfill({ json: { lines: [line] } }));
+  let live = false;
+  await page.route('**/api/lines/*/predictions', (route) => {
+    const now = Date.parse('2026-12-27T12:00:00Z');
+    return route.fulfill({
+      json: {
+        generatedAt: new Date(now).toISOString(),
+        fetchedAt: new Date(now).toISOString(),
+        stale: false,
+        predictions: live
+          ? [
+              {
+                stopId: '1506179',
+                name: 'Parada',
+                latitude: null,
+                longitude: null,
+                arrivals: [
+                  {
+                    vehicleId: '123',
+                    arrivalAt: new Date(now + 360000).toISOString(),
+                    tracking: {
+                      gpsAssociation: true,
+                      positionCapturedAt: new Date(now).toISOString(),
+                    },
+                  },
+                ],
+              },
+            ]
+          : [],
+      },
+    });
+  });
+  await page.goto('/');
+  await page.getByRole('combobox').fill('175');
+  await page.getByRole('option', { name: /Jabaquara/ }).click();
+  await expect(
+    page.getByText('Horário aproximado da programação · sem confirmação em tempo real').first(),
+  ).toBeVisible();
+  await expect(page.locator('.scheduled-arrival').first()).toContainText('Previsão programada');
+  live = true;
+  await page.getByRole('button', { name: 'Atualizar previsões' }).click();
+  await expect(page.getByLabel('Chegada rastreada por GPS')).toBeVisible();
+});

@@ -1,4 +1,10 @@
-import type { Line, Stop, StopPrediction, PredictionsResponse } from '../shared/contracts.js';
+import type {
+  Arrival,
+  Line,
+  Stop,
+  StopPrediction,
+  PredictionsResponse,
+} from '../shared/contracts.js';
 import { arrivalTime, referenceTime } from '../shared/time.js';
 import { invalidUpstream } from './errors.js';
 
@@ -96,16 +102,34 @@ export function normalizePredictions(data: unknown, fetchedAt: Date): Prediction
     const row = record(item);
     const stopId = id(row?.cp);
     if (!row || !stopId || !Array.isArray(row.vs)) continue;
-    const arrivals = new Map<string, { vehicleId: string; arrivalAt: string }>();
+    const arrivals = new Map<string, Arrival>();
     if (reference) {
       for (const item of row.vs) {
         const vehicle = record(item);
         const vehicleId = id(vehicle?.p);
         const arrivalAt = arrivalTime(vehicle?.t, reference);
         if (!vehicleId || !arrivalAt) continue;
+        const rawCapture = vehicle?.ta;
+        const captured =
+          typeof rawCapture === 'string' &&
+          /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:\d\d)$/.test(rawCapture)
+            ? Date.parse(rawCapture)
+            : NaN;
+        const age = fetchedAt.getTime() - captured;
+        const hasPosition =
+          coordinate(vehicle?.py, 90) !== null &&
+          coordinate(vehicle?.px, 180) !== null &&
+          !(vehicle?.py === 0 && vehicle?.px === 0);
+        const tracking =
+          hasPosition && age >= 0 && age < 90_000
+            ? {
+                gpsAssociation: true as const,
+                positionCapturedAt: new Date(captured).toISOString(),
+              }
+            : undefined;
         const existing = arrivals.get(vehicleId);
         if (!existing || arrivalAt < existing.arrivalAt)
-          arrivals.set(vehicleId, { vehicleId, arrivalAt });
+          arrivals.set(vehicleId, { vehicleId, arrivalAt, ...(tracking ? { tracking } : {}) });
       }
     }
     const prior = predictions.get(stopId);

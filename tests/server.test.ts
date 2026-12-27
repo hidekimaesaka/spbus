@@ -228,3 +228,20 @@ describe('TC-OPS — health e timeout', () => {
     expect(calls).toBe(2);
   });
 });
+
+describe('GPS na previsão oficial', () => {
+  it('associa somente posição válida e recente do mesmo veículo', () => {
+    const at = new Date('2026-12-27T12:00:00Z');
+    const response = (ta: string, py: number | null) => ({
+      hr: '09:00',
+      ps: [
+        { cp: 1, np: 'Ponto', py: -23, px: -46, vs: [{ p: 12, t: '09:05', ta, py, px: -46.6 }] },
+      ],
+    });
+    const arrival = (ta: string, py: number | null) =>
+      normalizePredictions(response(ta, py), at).predictions[0]!.arrivals[0]!;
+    expect(arrival('2026-12-27T11:59:30Z', -23.5).tracking?.gpsAssociation).toBe(true);
+    expect(arrival('2026-12-27T11:58:00Z', -23.5).tracking).toBeUndefined();
+    expect(arrival('2026-12-27T11:59:30Z', null).tracking).toBeUndefined();
+  });
+});

@@ -56,21 +56,15 @@ Exibir junto do tempo “Estimativa calculada · tempo programado” ou “Estim
 
 TC-05-06/07/08 em `tests/arrival-estimation.test.ts`, `tests/test_update_stop_catalog.py` e `e2e/journey.spec.ts`. A precisão real exige comparação com chegadas observadas. Pesquisa e evolução por posição/shape em [live-transit-research](../architecture/live-transit-research.md).
 
-## Horário programado sem rastreio — decisão do responsável / issue #77
+## Horário programado e GPS — issue #80
 
-Em 27/12/2026, o responsável escolheu exibir **HH:mm aproximado em cinza**, identificado por texto como “Horário aproximado da programação · sem confirmação em tempo real”, quando não houver rastreamento GPS comprovado. O indicador verde animado fica reservado a posição GPS recente e associada inequivocamente ao veículo, percurso e sentido; respeitar `prefers-reduced-motion` e fornecer rótulo textual independente da cor. ETA oficial sem evidência GPS associada não recebe o indicador verde. Ausência de ETA por parada, por si só, não comprova ausência de GPS.
+Quando não houver previsão válida para a parada, usar o GTFS oficial para exibir um horário aproximado em cinza, identificado como programação sem confirmação em tempo real. Usar o calendário do serviço, o sentido e a ocorrência da parada. Para frequências sem partida exata, o centro da janela restante é uma referência aproximada, não uma partida confirmada. Não exibir referência quando não houver dados suficientes; limitar a consulta a três horas. A previsão oficial e a estimativa existente continuam prioritárias.
 
-**Ainda não implementado.** O GTFS disponível usa `frequencies.txt` sem `exact_times`: intervalo entre partidas não determina fase nem um horário pontual garantido. Antes de mostrar HH:mm, importar e validar frequência, calendário/exceções, dia de serviço, percurso e ocorrência da parada; definir uma referência calculável e explicitamente aproximada, sua validade e a política para ambiguidades e horários passados. Sem referência defensável, manter “Sem previsão no momento” em vez de inventar partida. Horário programado não substitui ETA oficial nem previsões calculadas segundo as regras vigentes; não deve parecer uma chegada confirmada. Testar faixas, virada de dia, serviço inativo, trajetos ambíguos, frescor do GPS e movimento reduzido. A apresentação GPS depende das etapas #64/#65 e da validação #67; acompanhar implementação nesta [issue #77](https://github.com/hidekimaesaka/spbus/issues/77).
+Mostrar o indicador verde animado quando a própria previsão oficial trouxer posição válida e captura recente do mesmo veículo. Retirar o indicador após 90 segundos, respeitar preferência por movimento reduzido e fornecer texto acessível. Ausência de previsão não prova ausência de GPS.
 
-### Critérios independentes da política de horário pontual
+REQ-006/009/010/013/015 → SPEC-005 / DES-001/002 → #80 → AC-05-09 a 12 / testes de programação, normalização e componente. A precisão da referência programada depende do GTFS e não equivale à observação de uma passagem real.
 
-| ID | Given | When | Then |
-|---|---|---|---|
-| AC-05-09 | sem ETA oficial ou cálculo válido e sem referência programada defensável | exibir parada | manter “Sem previsão no momento”; não inferir ausência de GPS apenas da falta de ETA |
-| AC-05-10 | ETA oficial sem posição GPS recente comprovadamente vinculada ao veículo e sentido | exibir previsão | não mostrar indicador verde nem anunciar rastreamento ao vivo |
-| AC-05-11 | evidência GPS recente, vinculada sem ambiguidade ao veículo, percurso, sentido e chegada exibida | exibir previsão | apresentar indicador verde e texto explícito de rastreamento; ao perder validade ou associação, retirar o indicador |
-| AC-05-12 | AC-05-11 satisfeito e preferência por movimento reduzido ativa | exibir previsão | indicador verde estático, sem animação; estado distinguível por texto e não apenas cor |
-
-TC-05-09 a TC-05-12: testes unitários dos estados/prioridade e vínculo de proveniência, testes de componente com preferência por movimento reduzido, e E2E/auditoria de contraste, leitor de tela e ausência de movimento. O limiar de frescor e a evidência de associação devem vir da SPEC-007 e de sua validação; não presumir que qualquer ETA oficial prove GPS. Critérios de HH:mm e testes de calendário/faixa/virada de dia serão definidos após a decisão pendente abaixo.
-
-**Decisão do responsável (#77):** para faixas de frequência sem `exact_times`, mostrar HH:mm aproximado representativo de uma janela de passagem, sempre acompanhado do aviso de programação sem confirmação em tempo real. Esse valor não identifica uma partida real. Ainda é necessário definir e validar tecnicamente a janela que cruza o presente, sua largura máxima, o vínculo de serviço/variante/ocorrência e a validade do snapshot antes de implementar a geração de HH:mm. Não transformar `stop_times` da viagem-modelo em partida confirmada. Se não houver janela defensável, manter “Sem previsão no momento”.
+- AC-05-09: sem previsão e sem programação compatível, mostrar ausência de previsão.
+- AC-05-10: não indicar GPS quando faltar posição válida ou recente na previsão.
+- AC-05-11: mostrar indicador GPS enquanto a captura associada estiver recente.
+- AC-05-12: respeitar movimento reduzido e identificar o estado também por texto.

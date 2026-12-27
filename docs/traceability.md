@@ -108,3 +108,7 @@ REQ-006/007/010 → [SPEC-005](specs/arrival-predictions.md) / DES-001/002 → [
 ## Programação aproximada e indicador GPS
 
 REQ-006/010/013/015 → [SPEC-005](specs/arrival-predictions.md) / [SPEC-007](specs/vehicle-tracking.md) / DES-001/002 → [#77](https://github.com/hidekimaesaka/spbus/issues/77) (aberta) → AC-05-09 a 12 / TC-05-09 a 12 planejados. HH:mm cinza ainda depende de decisão sobre representação da frequência e critérios próprios; verde animado exige GPS recente associado e depende de #64/#65/#67. Não alterar as referências Penpot sem aprovação.
+
+## Horários do MVP
+
+REQ-006/009/010/013/015 → SPEC-005 / DES-001/002 → [#80](https://github.com/hidekimaesaka/spbus/issues/80) → AC-05-09 a 12 → `tests/schedule.test.ts`, `tests/server.test.ts`, `tests/client.test.tsx` e `e2e/journey.spec.ts`. A #80 consolida as antigas #62–#67 e #77.
