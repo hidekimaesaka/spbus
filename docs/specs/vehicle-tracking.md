@@ -18,6 +18,8 @@ Para o piloto de TRK-001, a decisão registrada na [ADR-0007](../architecture/ad
 
 TRK-002 produz `sptrans-patterns-<SHA256 do ZIP>.json.gz` ao lado do catálogo schema 5. O catálogo referencia esse arquivo pelo hash da origem; o loader confere versão e hash e trata ausência ou incompatibilidade como geometria indisponível, preservando o catálogo de paradas legado. Cada ocorrência conserva `stopSequence`, horários e distância GTFS bruta; a projeção métrica pode ser nula quando a geometria é ambígua ou distante. Distâncias brutas sem unidade comprovada não substituem o eixo em metros. O ZIP de origem desse snapshot foi preservado no arquivo operacional da TRK-001.
 
+TRK-003 usa transição pura por veículo e percurso explicitamente selecionado. A sessão operacional nasce do primeiro evento aceito e é distinta do `tripId` modelo do GTFS; troca de veículo, linha, percurso, versão do snapshot ou lacuna acima de 180 s inicia sessão nova. Capturas futuras/antigas, fora de ordem, fora do corredor, ambiguidades, saltos e recuos incompatíveis são rejeitados com motivo. Recuo pequeno é tratado como ruído sem reduzir progresso. Passagens inferidas conservam intervalo das duas capturas e IDs das evidências; ocorrência sem projeção e transição entre sessões não produz passagem. Os limites geométricos e temporais do módulo são hipóteses para calibração, não limiares aprovados de promoção. O replay libera registros por `receivedAt` e mantém a ordem do arquivo.
+
 ## Critérios e etapas
 
 | ID | Critério de saída | Etapa / teste |
