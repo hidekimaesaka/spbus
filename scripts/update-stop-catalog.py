@@ -169,6 +169,17 @@ metadata = {
     "count": len(rows),
 }
 destination = args.output or ROOT / "data" / "sptrans-stops.json"
+if destination.exists():
+    try:
+        previous = json.loads(destination.read_text(encoding="utf-8"))
+        if (previous.get("metadata", {}).get("archiveSha256") == metadata["archiveSha256"]
+                and previous.get("metadata", {}).get("schemaVersion") == metadata["schemaVersion"]
+                and previous.get("stops") == sorted(rows.values(), key=lambda row: int(row[0]))
+                and previous.get("routes") == routes):
+            print("Catalog unchanged; preserving the validated snapshot")
+            raise SystemExit(0)
+    except (ValueError, AttributeError):
+        pass
 destination.parent.mkdir(exist_ok=True)
 # One row per line makes source refreshes reviewable while keeping a compact snapshot.
 temporary = destination.with_suffix(".tmp")

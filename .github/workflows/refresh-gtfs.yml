@@ -4,6 +4,7 @@ on:
   schedule:
     - cron: '0 6 1 */2 *'
 permissions:
+  actions: write
   contents: write
   pull-requests: write
 concurrency:
@@ -46,3 +47,4 @@ jobs:
           git commit -m 'chore: refresh GTFS catalog'
           git push origin "$branch"
           gh pr create --base main --head "$branch" --title 'chore: refresh GTFS catalog' --body 'Atualiza o cadastro estático oficial e as sequências de paradas. Importador, typecheck, testes e build foram executados neste workflow. Revisar alterações e publicar após aprovação. Ref #58, ADR-0006 e DEC-019. Previsões continuam atualizadas separadamente.'
+          gh workflow run ci.yml --ref "$branch"
