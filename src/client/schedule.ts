@@ -25,10 +25,10 @@ export interface ScheduledArrival {
  * Returns null when no defensible schedule exists.
  */
 export function scheduledArrival(
-  stop: RouteStop,
-  now: number,
-  frequencies?: ReadonlyArray<[startSeconds: number, endSeconds: number, headwaySeconds: number, exactTimes: boolean]>,
-  travelFromOriginSeconds = 0,
+  _stop: RouteStop,
+  _now: number,
+  _frequencies?: ReadonlyArray<[startSeconds: number, endSeconds: number, headwaySeconds: number, exactTimes: boolean]>,
+  _travelFromOriginSeconds = 0,
 ): ScheduledArrival | null {
   // TODO: integrate with pattern snapshot to find tripId, serviceId, stop sequence,
   // travel offsets, and applicable frequencies. For now, we stub.
