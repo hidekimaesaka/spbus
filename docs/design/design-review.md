@@ -24,3 +24,7 @@ As imagens apresentam preto, branco, cinza, texto sem serifa, separadores, traje
 | Linha vertical induz ordem de trajeto | Usar somente com ordenação comprovada |
 
 Estados pendentes: loading pesquisa/previsão, vazio, falha de conexão, dados antigos, ausência de parada/endereço/previsão, permissão não solicitada/negada, localização imprecisa, foco e seleção. Ver specs para cópia e comportamento. Referências preservadas sem alterações.
+
+## Revisão aprovada — 27/12/2026
+
+DEC-018 / #57 substitui a paleta monocromática das imagens de referência pela paleta clara do [design system](design-system.md). A aprovação do responsável foi registrada na issue. As referências DES-001/002/003 continuam orientando a estrutura e hierarquia. Os arquivos Penpot permanecem como registro da proposta anterior. Validar estados de erro, foco e seleção com contraste AA, além da sessão humana pendente em #39 para avaliar o esforço cognitivo.

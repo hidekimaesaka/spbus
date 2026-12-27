@@ -188,7 +188,11 @@ export function LineSearch({ onSelect }: Props) {
           <p id="search-help" className="secondary">
             Digite pelo menos dois caracteres do código.
           </p>
-          <div role="status" aria-live="polite" className="search-status">
+          <div
+            role="status"
+            aria-live="polite"
+            className={'search-status' + (status === 'error' ? ' feedback-error' : '')}
+          >
             {status === 'loading' && 'Buscando linhas…'}
             {status === 'success' && lines.length === 0 && 'Nenhuma linha encontrada.'}
             {status === 'success' && lines.length > 0 && (

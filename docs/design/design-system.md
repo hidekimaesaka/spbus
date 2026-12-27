@@ -1,14 +1,22 @@
 # Design system
 
+Paleta clara aprovada pelo responsável em 27/12/2026, DEC-018 / issue #57. Ações azuis, resumo do ponto próximo azul-claro e falhas em vermelho escuro com rótulos explícitos. Cor complementa a hierarquia e os textos.
+
 | Token | Valor |
 |---|---|
-| Fundo | #000000 |
-| Texto principal | #FFFFFF |
-| Texto secundário | #B3B3B3 |
-| Borda | #808080 |
-| Destaque | #FFFFFF |
-| Texto destaque | #000000 |
-| Texto secundário no destaque | #4D4D4D |
+| Fundo | #F8FAFC |
+| Superfície da entrada | #FFFFFF |
+| Texto principal | #0F172A |
+| Texto secundário | #475569 |
+| Borda | #64748B |
+| Ação e foco | #1D4ED8 |
+| Texto da ação principal | #FFFFFF |
+| Destaque do ponto próximo e opção ativa | #EFF6FF |
+| Texto do destaque | #0F172A |
+| Texto secundário do destaque | #475569 |
+| Falha | #B91C1C |
+
+Foco com contorno azul de 3 px e afastamento de 5 px. Resumo e linha do ponto próximo recebem borda azul e rótulo textual. Falhas de busca, localização e previsão usam vermelho e mensagem de recuperação. Estados desabilitados usam texto secundário sobre fundo claro. Contraste deve cumprir WCAG AA nos estados padrão, selecionado e de falha.
 
 Fonte Atkinson Hyperlegible Next, com fallback sans-serif de sistema; preferir fonte hospedada localmente se licenciada. Tamanhos iniciais em rem equivalentes a 48 px (minutos), 32 (código), 24 (título), 22 (sugestão), 18 (endereço/ação), 16 (secundário). Entrelinhas 1,5 para texto corrido. Espaçamento base 8 px; margens 16 px no mobile e 24 px desktop. Controles de pelo menos 48 × 48 CSS px. Sem sombras ou animações decorativas.
 

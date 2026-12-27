@@ -124,12 +124,18 @@ test('TC-04/05: localização negada, erro e recuperação preservam dados', asy
   api.setSearchFailure(true);
   await page.getByRole('combobox').fill('175');
   await expect(page.getByText('Não foi possível buscar linhas.')).toBeVisible();
+  expect(
+    (await new AxeBuilder({ page }).withTags(['wcag2aa', 'wcag22aa']).analyze()).violations,
+  ).toEqual([]);
   api.setSearchFailure(false);
   await page.getByRole('button', { name: 'Tentar novamente' }).click();
   await page.getByRole('option', { name: /Jabaquara/ }).click();
   await expect(page.getByText('Parada Alfa', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Encontrar ponto mais próximo' }).click();
   await expect(page.getByText(/Não foi possível acessar sua localização/)).toBeVisible();
+  expect(
+    (await new AxeBuilder({ page }).withTags(['wcag2aa', 'wcag22aa']).analyze()).violations,
+  ).toEqual([]);
   api.setPredictionFailure(true);
   await page.getByRole('button', { name: 'Atualizar previsões' }).click();
   await expect(page.getByText('Não foi possível carregar as previsões.')).toBeVisible();
@@ -147,6 +153,7 @@ test('TC-UI: axe AA, teclado, reflow e texto ampliado', async ({ page }) => {
   await expect(page.getByRole('option', { name: /Santana/ })).toBeVisible();
   expect((await new AxeBuilder({ page }).withTags(tags).analyze()).violations).toEqual([]);
   await page.getByRole('combobox').press('ArrowDown');
+  expect((await new AxeBuilder({ page }).withTags(tags).analyze()).violations).toEqual([]);
   await page.getByRole('combobox').press('Enter');
   await expect(page.getByRole('heading', { name: '175T-10' })).toBeFocused();
   await expect(page.getByText('Parada Alfa', { exact: true })).toBeVisible();

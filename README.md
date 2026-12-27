@@ -20,7 +20,7 @@ Aplicação web responsiva para consultar a chegada dos ônibus de São Paulo, c
 
 ![Resultado no desktop, com resumo do ponto mais próximo à esquerda e lista de paradas e previsões à direita](docs/screenshots/resultado-desktop.png)
 
-Capturas da aplicação responsiva em execução, com dados, previsões de chegada e localização de demonstração.
+Capturas da versão anterior à paleta clara aprovada na #57, com dados, previsões de chegada e localização de demonstração.
 
 ## Sumário
 
@@ -142,7 +142,7 @@ Cada requisito possui um identificador estável e uma especificação canônica.
 
 ## Design e acessibilidade
 
-A identidade é minimalista, com preto absoluto, branco puro, cinza para informações secundárias, tipografia sem serifa e separadores definidos. O destaque da parada próxima utiliza fundo branco, texto preto e rótulo explícito.
+A identidade utiliza fundo claro, texto escuro, ações azuis e separadores definidos, conforme DEC-018 aprovada na issue #57. O ponto próximo recebe fundo azul-claro, borda azul e rótulo explícito. Falhas usam vermelho escuro com mensagem textual de recuperação.
 
 ### Referências visuais
 
@@ -160,12 +160,12 @@ As dimensões são das imagens rasterizadas. Família e tamanho tipográficos ex
 
 | Token | Valor |
 |---|---|
-| Fundo | `#000000` |
-| Texto principal | `#FFFFFF` |
-| Texto secundário | `#B3B3B3` |
-| Bordas | `#808080` |
-| Fundo de destaque | `#FFFFFF` |
-| Texto de destaque | `#000000` |
+| Fundo | `#F8FAFC` |
+| Texto principal | `#0F172A` |
+| Texto secundário | `#475569` |
+| Bordas | `#64748B` |
+| Fundo de destaque | `#EFF6FF` |
+| Texto de destaque | `#0F172A` |
 
 Fonte proposta e aprovada: Atkinson Hyperlegible Next, com fallback para fonte sem serifa do sistema. Os controles terão áreas de interação de pelo menos 48 × 48 CSS px. Os minutos recebem maior escala visual do que o horário absoluto.
 
