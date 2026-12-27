@@ -164,13 +164,15 @@ describe('TC-02 / TC-06 — jornada e seleção', () => {
           ),
       ),
     );
+    localStorage.setItem('spbus:profile', JSON.stringify({ step: 'done', favorites: [line] }));
     render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: /^175T-10.*Jabaquara/ }));
     await screen.findByText('Parada Alfa');
     expect(screen.getByRole('heading', { name: '175T-10' })).toBeTruthy();
     expect(screen.getByText('Endereço indisponível')).toBeTruthy();
     expect(screen.getByText('Sem previsão no momento')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Voltar' }));
-    await waitFor(() => expect(screen.getByRole('combobox')).toBeTruthy());
+    await screen.findByRole('heading', { name: 'Minhas linhas' });
     expect(restoreLine()).toEqual(line);
   });
   it('tolera armazenamento corrompido e substitui seleção', () => {
@@ -221,8 +223,45 @@ describe('Casos alternativos da pesquisa e restauração', () => {
           ),
       ),
     );
+    localStorage.setItem('spbus:profile', JSON.stringify({ step: 'done', favorites: [line] }));
     render(<App />);
-    await screen.findByRole('combobox');
-    expect(restoreLine()).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /^175T-10.*Jabaquara/ }));
+    await waitFor(() => expect(restoreLine()).toBeNull());
+  });
+});
+
+describe('TC-06 — configuração e favoritas', () => {
+  it('retoma a configuração, confirma a última linha e preserva escolhas', async () => {
+    saveLine(line);
+    const view = render(<App />);
+    fireEvent.change(screen.getByLabelText('Como podemos chamar você?'), {
+      target: { value: 'Ana' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+    fireEvent.click(screen.getByLabelText('Jardim'));
+    fireEvent.click(screen.getByLabelText('Extra grande'));
+    view.unmount();
+    const resumed = render(<App />);
+    expect((screen.getByLabelText('Jardim') as HTMLInputElement).checked).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+    fireEvent.click(screen.getByRole('button', { name: /Adicionar última linha/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Finalizar configuração' }));
+    expect(screen.getByText('Finalizando a configuração…')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Ir para minhas linhas' }));
+    expect(screen.getByText('Olá, Ana')).toBeTruthy();
+    resumed.unmount();
+    render(<App />);
+    expect(screen.getByRole('heading', { name: 'Minhas linhas' })).toBeTruthy();
+    expect(screen.getByText('Sentido Metrô Jabaquara')).toBeTruthy();
+    expect(document.documentElement.dataset.theme).toBe('jardim');
+    expect(document.documentElement.dataset.size).toBe('extra');
+  });
+  it('permite continuar sem favoritas', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Finalizar configuração' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Ir para minhas linhas' }));
+    expect(screen.getByText('Adicione as linhas que você usa com mais frequência.')).toBeTruthy();
   });
 });

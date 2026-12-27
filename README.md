@@ -2,7 +2,7 @@
 
 Aplicação web responsiva para consultar a chegada dos ônibus de São Paulo, com foco na acessibilidade e na autonomia de pessoas idosas. O spbus usa a API Olho Vivo da SPTrans para apresentar as previsões de chegada das linhas e identificar o ponto monitorado mais próximo do usuário.
 
-**Situação atual:** jornada funcional do MVP implementada e piloto HTTPS publicado no Azure App Service F1 Free. APK Android assinado disponível para validação com usuário. Testes unitários, integração e navegador passaram; validação humana e gate de produção permanecem abertos.
+**Situação atual:** piloto anterior publicado; configuração inicial e favoritas em preparação na issue #83. Jornada funcional do MVP anterior implementada e piloto HTTPS publicado no Azure App Service F1 Free. APK Android assinado disponível para validação com usuário. Testes unitários, integração e navegador passaram; validação humana e gate de produção permanecem abertos.
 
 [**Abrir piloto web**](https://spbus-hidekimsk.azurewebsites.net/) · [**Baixar APK Android**](https://github.com/hidekimaesaka/spbus/releases/download/v0.1.0-pilot/spbus.apk) · [Release](https://github.com/hidekimaesaka/spbus/releases/tag/v0.1.0-pilot)
 
@@ -47,9 +47,9 @@ A principal necessidade é responder rapidamente à pergunta **quanto tempo falt
 
 O público prioritário são pessoas idosas, que devem conseguir fazer a consulta sem assistência, com uma interface de alto contraste, textos legíveis, poucas ações e informação direta. A aplicação funciona em navegadores mobile e desktop, em português brasileiro.
 
-O MVP contempla a pesquisa por código completo ou parcial, escolha do sentido, lista de paradas do sentido, endereços disponíveis, previsões de chegada, localização opcional, distância aproximada e restauração da última linha selecionada.
+O MVP contempla a pesquisa por código completo ou parcial, escolha do sentido, lista de paradas do sentido, endereços disponíveis, previsões de chegada, localização opcional, distância aproximada, configuração inicial e linhas favoritas com sentido.
 
-Login, cadastro, perfis, menus complexos, onboarding obrigatório, mapas, roteamento a pé, e planejamento de viagens estão fora do escopo inicial. A DEC-019 aprova estimativas complementares identificadas, conforme SPEC-005.
+Login, cadastro, mapas, roteamento a pé e planejamento de viagens estão fora do escopo inicial. A configuração local pede nome ou apelido, aparência e favoritas. A DEC-019 aprova estimativas complementares identificadas, conforme SPEC-005.
 
 O GTFS oficial fornece as paradas físicas do sentido escolhido quando código e destino têm correspondência inequívoca. O Olho Vivo fornece previsões, restritas aos pontos monitorados, e complementa a lista com pontos previstos. Ausência de correspondência GTFS implica cobertura parcial explícita, com o rótulo “Ponto monitorado mais próximo”. Consulte [ADR-0006](docs/architecture/adr/0006-gtfs-stop-catalog.md).
 
@@ -59,20 +59,14 @@ Documentos de referência: [visão](docs/product/vision.md), [requisitos](docs/p
 
 ```mermaid
 flowchart TD
-    A[Abrir aplicativo] --> B{Última linha disponível?}
-    B -->|Sim| R[Restaurar linha e sentido]
-    B -->|Não| C[Digitar código]
-    C --> D[Visualizar sugestões com destino]
-    D --> E[Selecionar linha e sentido]
-    E --> R
-    R --> F[Exibir paradas e previsões]
-    F --> G{Solicitar localização?}
-    G -->|Sim| H[Calcular ponto monitorado mais próximo]
-    G -->|Não| I[Manter lista de paradas]
-    H --> J[Atualizar previsões]
-    I --> J
-    J --> K[Pesquisar outra linha]
-    K --> C
+    A[Abrir aplicativo] --> B{Configuração concluída?}
+    B -->|Não| C[Nome, aparência e favoritas]
+    C --> D[Minhas linhas]
+    B -->|Sim| D
+    D --> E[Selecionar favorita ou pesquisar linha]
+    E --> F[Exibir paradas e previsões]
+    F --> G[Localização opcional e atualização]
+    G --> D
 ```
 
 ### Pesquisa
@@ -134,7 +128,7 @@ Cada requisito possui um identificador estável e uma especificação canônica.
 | REQ-008 | Exibir distância aproximada em linha reta | [SPEC-004](docs/specs/nearest-stop.md) |
 | REQ-009 | Atualizar previsões automaticamente | [SPEC-005](docs/specs/arrival-predictions.md) |
 | REQ-010 | Indicar atualização dos dados | [SPEC-005](docs/specs/arrival-predictions.md) |
-| REQ-011 | Restaurar a última linha e sentido | [SPEC-006](docs/specs/local-persistence.md) |
+| REQ-011 | Configuração inicial e favoritas locais | [SPEC-006](docs/specs/local-persistence.md) |
 | REQ-012 | Solicitar permissão contextual de localização | [SPEC-004](docs/specs/nearest-stop.md) |
 | REQ-013 | Tratar erros e indisponibilidades | [Requisitos](docs/product/requirements.md) e todas as specs |
 | REQ-014 | Interface responsiva | [Design system](docs/design/design-system.md) |
@@ -167,7 +161,7 @@ As dimensões são das imagens rasterizadas. Família e tamanho tipográficos ex
 | Fundo de destaque | `#EFF6FF` |
 | Texto de destaque | `#0F172A` |
 
-Fonte proposta e aprovada: Atkinson Hyperlegible Next, com fallback para fonte sem serifa do sistema. Os controles terão áreas de interação de pelo menos 48 × 48 CSS px. Os minutos recebem maior escala visual do que o horário absoluto.
+Fonte escolhida: Roboto Mono, armazenada com o aplicativo. Os controles terão áreas de interação de pelo menos 48 × 48 CSS px. Os minutos recebem maior escala visual do que o horário absoluto.
 
 No mobile, o resumo do ponto fica antes da lista. No desktop, o resumo também precede a lista, em coluna única. O layout deve refluir para uma coluna, guardar a ordem semântica e acomodar textos extensos.
 

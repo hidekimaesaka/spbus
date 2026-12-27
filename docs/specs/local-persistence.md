@@ -1,40 +1,17 @@
-# SPEC-006 — Persistência local
+# SPEC-006 — Configuração e persistência local
 
-## Contexto
-Produto spbus, requisitos REQ-011, REQ-013. Ver [requisitos](../product/requirements.md).
+REQ-011 e REQ-013. A issue #83 implementa a primeira configuração e a inicial de favoritas. A #82 fornece as cenas de abertura e finalização.
 
-## Objetivo
-Restaurar última linha e sentido selecionados sem passo extra.
+Na primeira apresentação da jornada, inclusive em instalações existentes, perguntar nome ou apelido, apresentar os temas Cobalto, Jardim e Ameixa e os tamanhos Padrão, Grande e Extra grande, permitir adicionar linhas por código e sentido e apresentar a finalização. O usuário pode continuar sem favoritas. A última linha válida anteriormente salva é oferecida como sugestão, mediante confirmação. Após a finalização, abrir Minhas linhas, com pesquisa, acesso às previsões, remoção e inclusão de favoritas e configuração de aparência.
 
-## Requisitos funcionais e regras de negócio
-Salvar após seleção no localStorage chave spbus:last-line com schemaVersion=1, id, code, direction, destination, circular. Restaurar ao abrir e buscar dados atuais; validar tipo e campos; se linha inexistente comprovadamente, remover e retornar busca. Não salvar texto parcial, previsões, coordenadas de localização nem credenciais. A chave independente spbus:use-location contém somente a preferência booleana de uso da localização, registrada após sucesso da solicitação e removida após falha ou negação. Seleção nova substitui anterior; voltar permite pesquisar e mantém última seleção até nova seleção.
+Guardar localmente nome, tema, tamanho, favoritas e etapa. Favoritas são identificadas por linha e sentido. Guardar separadamente se cada cena foi apresentada e exibir sua forma estática quando retomada. Respeitar movimento reduzido. A última linha segue salva em `spbus:last-line` com schemaVersion=1 para sugestão e compatibilidade, sem gravação de previsões, coordenadas ou credenciais. `spbus:use-location` permanece independente. Em armazenamento inválido ou indisponível, permitir usar o aplicativo durante a sessão.
 
-## Requisitos não funcionais
-Tolerar storage bloqueado, indisponível, corrompido ou versão desconhecida sem quebrar fluxo. Aplicam-se [acessibilidade](../design/accessibility.md), [contratos](../architecture/data-flow.md) e estratégia de testes.
+| Critério | Comportamento |
+|---|---|
+| AC-06-01 | Primeira abertura apresenta a configuração. Reabertura após conclusão mostra favoritas. |
+| AC-06-02 | Dados inválidos ou armazenamento indisponível não impedem pesquisa. |
+| AC-06-03 | Última linha existente é sugerida e sua seleção exige confirmação. |
+| AC-06-04 | Preferências, favoritas e progresso persistem, distinguindo sentidos. |
+| AC-06-05 | Uma cena apresentada não anima novamente ao retomar ou reabrir. Movimento reduzido apresenta estado estático. |
 
-## Fluxo principal
-Selecionar → gravar → encerrar → abrir → restaurar → atualizar dados.
-
-## Fluxos alternativos
-Storage inválido: iniciar busca; falha externa: preservar seleção e oferecer retry ou pesquisar outra linha.
-
-## Casos extremos
-JSON corrompido, versão futura, quota, navegador privado, linha desativada, troca de sentido.
-
-## Critérios de aceitação
-
-| ID | Given | When | Then |
-|---|---|---|---|
-| AC-06-01 | linha/sentido válidos selecionados | reabrir | restaurar e obter previsões atualizadas |
-| AC-06-02 | storage inválido/indisponível | abrir | pesquisa funcional sem erro fatal |
-| AC-06-03 | linha removida comprovadamente | restaurar | limpar registro e oferecer pesquisa |
-| AC-06-04 | nova seleção | reabrir | última seleção substitui anterior |
-
-## Dependências
-SPEC-002, SPEC-003; S06.
-
-## Penpot
-DES-003 para busca e resultado; restauração não desenhada.. IDs e limitações em [design review](../design/design-review.md).
-
-## Questões pendentes
-Nenhuma decisão de produto essencial pendente.
+TC-06 inclui `tests/client.test.tsx`, `e2e/onboarding.spec.ts` e `e2e/scenes.spec.ts`. SPEC-001/002 descrevem pesquisa e sentido. As referências DES-001 a DES-003 continuam no Penpot. Os novos layouts e temas são registrados em [plano MVP](../plano-mvp-favoritos.md).

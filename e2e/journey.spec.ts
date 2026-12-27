@@ -63,6 +63,15 @@ async function mockApi(page: Page) {
     calls: () => predictionCalls,
   };
 }
+async function openSearch(page: Page) {
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('spbus:profile')) {
+      localStorage.setItem('spbus:profile', JSON.stringify({ step: 'done', favorites: [] }));
+    }
+  });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Pesquisar outra linha' }).click();
+}
 async function select(page: Page) {
   await page.getByRole('combobox').fill('175');
   await page.getByRole('option', { name: /Jabaquara/ }).click();
@@ -87,7 +96,7 @@ test('TC-01/02/03/04/05/06: busca, seleção, previsão, localização e restaur
       return getCurrentPosition(...args);
     };
   });
-  await page.goto('/');
+  await openSearch(page);
   await expect(page.getByRole('heading', { name: 'Qual ônibus você procura?' })).toBeFocused();
   await select(page);
   await page.getByRole('button', { name: 'Encontrar ponto mais próximo' }).click();
@@ -98,19 +107,22 @@ test('TC-01/02/03/04/05/06: busca, seleção, previsão, localização e restaur
   await expect(page.getByText(/Distância aproximada em linha reta: Menos de 10 m/)).toBeVisible();
   await expect(page.getByText('Sem previsão no momento')).toBeVisible();
   await page.getByRole('button', { name: 'Voltar' }).click();
+  await page.getByRole('button', { name: 'Adicionar favorita' }).click();
   await page.getByRole('combobox').fill('175');
   await page.getByRole('option', { name: /Santana/ }).click();
+  await page.getByRole('button', { name: /^175T-10.*Santana/ }).click();
   await expect(nearest).toContainText('Parada Alfa');
   expect(await page.evaluate(() => sessionStorage.getItem('locationRequests'))).toBe('1');
   expect(await page.evaluate(() => localStorage.getItem('spbus:use-location'))).toBe('true');
   await page.reload();
+  await page.getByRole('button', { name: /^175T-10.*Santana/ }).click();
   await expect(page.getByRole('heading', { name: '175T-10' })).toBeVisible();
   await expect(nearest).toContainText('Parada Alfa');
   await page.getByText('Localização e distância', { exact: true }).click();
   await expect(page.getByRole('button', { name: 'Atualizar localização' })).toBeVisible();
   expect(await page.evaluate(() => sessionStorage.getItem('locationRequests'))).toBe('2');
   await page.getByRole('button', { name: 'Voltar' }).click();
-  await expect(page.getByRole('heading', { name: 'Qual ônibus você procura?' })).toBeFocused();
+  await expect(page.getByRole('heading', { name: 'Minhas linhas' })).toBeVisible();
 });
 test('TC-04/05: localização negada, erro e recuperação preservam dados', async ({ page }) => {
   const api = await mockApi(page);
@@ -122,7 +134,7 @@ test('TC-04/05: localização negada, erro e recuperação preservam dados', asy
       },
     });
   });
-  await page.goto('/');
+  await openSearch(page);
   api.setSearchFailure(true);
   await page.getByRole('combobox').fill('175');
   await expect(page.getByText('Não foi possível buscar linhas.')).toBeVisible();
@@ -148,7 +160,7 @@ test('TC-04/05: localização negada, erro e recuperação preservam dados', asy
 });
 test('TC-UI: axe AA, teclado, reflow e texto ampliado', async ({ page }) => {
   await mockApi(page);
-  await page.goto('/');
+  await openSearch(page);
   const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
   expect((await new AxeBuilder({ page }).withTags(tags).analyze()).violations).toEqual([]);
   await page.getByRole('combobox').fill('175');
@@ -192,7 +204,7 @@ test('TC-UI-03: sugestões roláveis com viewport reduzido e toque', async ({ pa
   );
   await page.route('**/api/lines/*/predictions', (route) => route.fulfill({ json: response() }));
   await page.setViewportSize({ width: 320, height: 320 });
-  await page.goto('/');
+  await openSearch(page);
   const input = page.getByRole('combobox');
   await input.tap();
   await input.fill('175');
@@ -252,7 +264,7 @@ test('GTFS: endereço de parada presente apenas nas previsões aparece no resumo
       },
     }),
   );
-  await page.goto('/');
+  await openSearch(page);
   await page.getByRole('combobox').fill('175T-10');
   await page.getByRole('option', { name: /Jabaquara/ }).click();
   await expect(page.locator('.stop-row')).toContainText(address);
@@ -274,7 +286,7 @@ test('TC-04-01/03: ponto físico mais próximo do sentido, mesmo sem previsão',
     route.fulfill({ json: { stops, coverage: 'scheduled', order: 'unknown' } }),
   );
   await page.route('**/api/lines/*/predictions', (route) => route.fulfill({ json: response() }));
-  await page.goto('/');
+  await openSearch(page);
   await select(page);
   await page.getByRole('button', { name: 'Encontrar ponto mais próximo' }).click();
   const nearest = page.getByRole('region', { name: 'Ponto mais próximo' });
@@ -338,7 +350,7 @@ test('TC-05-06/07/08: estimativa no ponto próximo, falha, expiração e priorid
       },
     }),
   );
-  await page.goto('/');
+  await openSearch(page);
   await page.getByRole('combobox').fill('175');
   await page.getByRole('button', { name: 'Pesquisar' }).click();
   await page.getByRole('option', { name: /Jabaquara/ }).click();
@@ -408,7 +420,7 @@ test('MVP: programação GTFS e indicador de GPS na linha selecionada', async ({
       },
     });
   });
-  await page.goto('/');
+  await openSearch(page);
   await page.getByRole('combobox').fill('175');
   await page.getByRole('option', { name: /Jabaquara/ }).click();
   await expect(
