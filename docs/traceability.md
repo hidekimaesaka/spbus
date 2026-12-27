@@ -116,3 +116,7 @@ REQ-006/009/010/013/015 → SPEC-005 / DES-001/002 → [#80](https://github.com/
 ## Configuração inicial e favoritas
 
 REQ-011/013/014/015 → SPEC-006 / temas e Roboto Mono no plano MVP → #83 e cenas #82 → AC-06-01 a 05 → TC-06 em `tests/client.test.tsx`, `e2e/onboarding.spec.ts` e `e2e/scenes.spec.ts`. A última linha é sugerida para usuários existentes. As referências anteriores de restauração direta da última linha foram substituídas por esta jornada.
+
+## Redesign visual de transporte
+
+REQ-001–015 → SPEC-001–006 / design system → #87 → AC-UI-01 a 04 e AC-06 → `e2e/redesign.spec.ts` (360, 390 e 430 px), `e2e/journey.spec.ts`, `e2e/onboarding.spec.ts` e verificações de acessibilidade. Referências DES-001–003 mantidas; o redesign da implementação foi solicitado pelo responsável.

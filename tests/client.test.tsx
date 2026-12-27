@@ -63,7 +63,7 @@ describe('TC-MVP-01 — frescor da previsão no acompanhamento', () => {
       ],
     };
     const view = render(<ArrivalDisplay stop={tracked} now={at} predictions={predictions} />);
-    expect(screen.getByLabelText('Chegada rastreada por GPS')).toBeTruthy();
+    expect(screen.getByText('Rastreada por GPS')).toBeTruthy();
     view.rerender(
       <ArrivalDisplay
         stop={tracked}
@@ -71,7 +71,7 @@ describe('TC-MVP-01 — frescor da previsão no acompanhamento', () => {
         predictions={{ ...predictions, generatedAt: new Date(at + 90_000).toISOString() }}
       />,
     );
-    expect(screen.queryByLabelText('Chegada rastreada por GPS')).toBeNull();
+    expect(screen.queryByText('Rastreada por GPS')).toBeNull();
   });
   it('mostra programação identificada quando não há previsão e preserva prioridade ao vivo', () => {
     const scheduled = new Date(at + 720_000).toISOString();

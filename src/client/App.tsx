@@ -5,6 +5,7 @@ import { Results } from './Results.js';
 import { clearLine, restoreLine, saveLine } from './persistence.js';
 import { useLocationAccess } from './location.js';
 import { SetupScene } from './scenes/SetupScene.js';
+import { TransitIcon } from './TransitIcon.js';
 
 type Theme = 'cobalto' | 'jardim' | 'ameixa';
 type Size = 'padrao' | 'grande' | 'extra';
@@ -130,9 +131,32 @@ export default function App() {
         <LineSearch onSelect={profile.step === 'favorites' || adding ? add : choose} />
       </>
     );
+  const progress = (step: number) => (
+    <div
+      className="setup-progress"
+      role="progressbar"
+      aria-label="Progresso da configuração"
+      aria-valuemin={1}
+      aria-valuemax={3}
+      aria-valuenow={step}
+    >
+      <span className={step >= 1 ? 'active' : ''} />
+      <span className={step >= 2 ? 'active' : ''} />
+      <span className={step >= 3 ? 'active' : ''} />
+    </div>
+  );
   if (profile.step === 'welcome')
     return (
-      <main className="setup">
+      <main className="setup setup-welcome">
+        <div className="app-brand">
+          <span className="brand-icon">
+            <TransitIcon name="bus" />
+          </span>
+          <span>
+            SP<span>Bus</span>
+          </span>
+        </div>
+        {progress(1)}
         <h1>Boas-vindas ao SP Bus</h1>
         <SetupScene scene="welcome" play={welcomePlay} />
         <label htmlFor="tester-name">Como podemos chamar você?</label>
@@ -150,6 +174,7 @@ export default function App() {
   if (profile.step === 'appearance' || settings)
     return (
       <main className="setup">
+        {!settings && progress(2)}
         <h1>Aparência</h1>
         <fieldset>
           <legend>Escolha um tema</legend>
@@ -200,7 +225,23 @@ export default function App() {
   const setup = profile.step === 'favorites';
   return (
     <main className="setup">
-      <p>{profile.name && `Olá, ${profile.name}`}</p>
+      <div className="home-top">
+        <div className="app-brand">
+          <span className="brand-icon">
+            <TransitIcon name="bus" />
+          </span>
+          <span>
+            SP<span>Bus</span>
+          </span>
+        </div>
+        {!setup && (
+          <button className="settings-link" onClick={() => setSettings(true)}>
+            Aparência
+          </button>
+        )}
+      </div>
+      {setup && progress(3)}
+      {profile.name && <p className="home-greeting">Olá, {profile.name}</p>}
       <h1>{setup ? 'Escolha suas linhas favoritas' : 'Minhas linhas'}</h1>
       {setup &&
         suggestion &&
@@ -217,8 +258,18 @@ export default function App() {
       {profile.favorites.map((favorite) => (
         <div className="favorite" key={`${favorite.id}-${favorite.direction}`}>
           <button className="favorite-line" disabled={setup} onClick={() => choose(favorite)}>
-            <strong>{favorite.code}</strong>
-            <span>Sentido {favorite.destination}</span>
+            <span className="favorite-icon">
+              <TransitIcon name="bus" />
+            </span>
+            <span className="favorite-copy">
+              <strong>{favorite.code}</strong>
+              <span>Sentido {favorite.destination}</span>
+            </span>
+            {!setup && (
+              <span className="favorite-arrow" aria-hidden="true">
+                ›
+              </span>
+            )}
           </button>
           <button
             onClick={() =>
@@ -234,8 +285,8 @@ export default function App() {
           </button>
         </div>
       ))}
-      <button onClick={() => setSearch(true)}>
-        {setup ? 'Adicionar linha' : 'Pesquisar outra linha'}
+      <button className="search-action" onClick={() => setSearch(true)}>
+        <TransitIcon name="search" /> {setup ? 'Adicionar linha' : 'Pesquisar outra linha'}
       </button>
       {!setup && (
         <button
@@ -251,9 +302,7 @@ export default function App() {
         <button className="primary" onClick={() => update({ step: 'finish' })}>
           Finalizar configuração
         </button>
-      ) : (
-        <button onClick={() => setSettings(true)}>Aparência</button>
-      )}
+      ) : null}
     </main>
   );
 }

@@ -1,5 +1,4 @@
 import logo from '../../../docs/design/assets/hidekimsk-preto.svg';
-import '@fontsource/roboto-mono/latin-400.css';
 import './scenes.css';
 
 type SceneProps = { scene: 'welcome' | 'finish'; play: boolean };
