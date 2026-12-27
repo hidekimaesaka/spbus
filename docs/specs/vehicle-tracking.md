@@ -1,6 +1,6 @@
 # SPEC-007 — Rastreamento por posição e percurso
 
-Status planejado em 27/12/2026, após solicitação do responsável para decompor a solução pesquisada em issues numeradas. A implementação das novas etapas aguarda execução e decisões registradas nas respectivas issues.
+Status proposto para revisão em 27/12/2026 após diretrizes DEC-020. O detalhamento de arquitetura e os parâmetros aguardam revisão. A execução das etapas permanece nas issues numeradas existentes.
 
 ## Contexto e objetivo
 
@@ -12,24 +12,30 @@ Preservar a prioridade da ETA oficial. A camada de posição exige veículo e se
 
 O cadastro estático inclui geometria e vínculos de percurso em snapshot versionado, com importação atômica, compatibilidade com schemas anteriores e revisão bimestral/manual. A atualização de posições segue a cadência operacional validada, usando cliente, cache, coalescência e limites existentes. Posições do usuário continuam exclusivamente no navegador.
 
-Histórico operacional deve usar estatísticas agregadas por trecho/faixa horária, com quantidade de amostras, dispersão e idade. A tecnologia de armazenamento, retenção, custo e limiares de ativação serão decididos em ADR antes de provisionar recursos. Excluir amostras antigas, desvios, garagem e correspondências ambíguas. Calibração exige comparação com dados separados e chegadas observadas.
+A primeira etapa preserva observações operacionais selecionadas, ETAs oficiais e manifestos para replay, com versão de schema/normalizador/GTFS e instantes de captura e recebimento. Derivados e previsões emitidas referenciam essa origem. Host, retenção, caminho persistente e eventual custo devem ser aprovados antes de habilitar coleta. Histórico operacional derivado deve usar estatísticas agregadas por trecho/faixa horária, com quantidade de amostras, dispersão e idade. A tecnologia de armazenamento, retenção, custo e limiares de ativação serão decididos em ADR antes de provisionar recursos. Excluir amostras antigas, desvios, garagem e correspondências ambíguas. Calibração exige comparação com dados separados e chegadas observadas.
+
+Para o piloto de TRK-001, a decisão registrada na [ADR-0007](../architecture/adr/0007-eta-engine-and-observation-history.md) fixa 30 dias no contêiner primário e 37 dias totais na exportação diária, com sete dias de recuperação após a exclusão primária. O coletor permanece desligado até a validação do artefato GTFS de origem, custo real e ensaios operacionais.
 
 ## Critérios e etapas
 
 | ID | Critério de saída | Etapa / teste |
 |---|---|---|
-| AC-07-01 | Medir cobertura e idade de posições/ETAs em linhas e horários representativos e aprovar limiares de uso e validação | TRK-001 / TC-07-01 |
-| AC-07-02 | Importar shapes e vínculos viagem/sentido/ocorrências com integridade e compatibilidade legada | TRK-002 / TC-07-02 |
-| AC-07-03 | Normalizar e associar posição fresca ao percurso, rejeitando sentido/volta/progresso incompatíveis | TRK-003 / TC-07-03 |
-| AC-07-04 | Calcular ETAs para paradas futuras com origem/frescor claros e fallback aprovado no resumo próximo | TRK-004 / TC-07-04 |
-| AC-07-05 | Demonstrar ganho de calibração histórica por trecho/faixa, com amostra e retenção aprovadas | TRK-005 / TC-07-05 |
-| AC-07-06 | Medir erro, cobertura, promessas de ônibus que não passam, validar UX e integrar/publicar com recuperação | TRK-006 / TC-07-06 |
+| AC-07-01 | Entregar coleta e arquivo confiável com manifesto, idempotência, recuperação e replay mínimo, medindo cobertura/idade/volume e aprovando host/retenção/orçamento antes de ativar | TRK-001 / TC-07-01 |
+| AC-07-02 | Importar shapes e vínculos viagem/sentido/serviço/ocorrências, eixo linear e distâncias de origem com integridade e compatibilidade legada | TRK-002 / TC-07-02 |
+| AC-07-03 | Associar posição ao percurso com continuidade, manter estado por veículo/sessão e EWMA, derivar passagens qualificadas e censurar lacunas/ambiguidades | TRK-003 / TC-07-03 |
+| AC-07-04 | Calcular ETA pura e compartilhada no backend com modo de observação, proveniência/confiança por previsão, registro e replay, preservando fallback e resumo próximo | TRK-004 / TC-07-04 |
+| AC-07-05 | Combinar GTFS e histórico por segmento/dia/faixa com peso por amostra, ajustar com trânsito recente e demonstrar ganho sem vazamento temporal | TRK-005 / TC-07-05 |
+| AC-07-06 | Avaliar MAE/RMSE/P90/viés/cobertura/calibração e promessas falsas por replay e campo, validar UX e publicar gradualmente com recuperação | TRK-006 / TC-07-06 |
 
 Os testes acima são planejados. Fixtures devem cobrir dados ausentes/antigos, paralelas/cruzamentos, GPS fora do percurso, garagem, teletransporte, variantes, circular e troca de volta. Validação compara erro absoluto mediano, percentil 90 e cobertura, com limiares aprovados na primeira etapa. Axe, teclado, leitor de tela e Android real verificam a jornada afetada. Gates de produção existentes continuam nas issues #39/#42.
 
+## Arquitetura e hipóteses
+
+A arquitetura modular, dados a preservar, linear referencing, score de map matching, EWMA, mistura histórica, ajuste de trânsito e replay estão detalhados no [plano do ETA Engine](../architecture/eta-engine.md) e no [ADR-0007 proposto](../architecture/adr/0007-eta-engine-and-observation-history.md). Parâmetros geométricos/temporais, pesos e critérios numéricos são hipóteses para calibração. Coleta bruta inicia na 001 e precede dependências de passagens/modelo.
+
 ## Questões para decidir durante a execução
 
-A primeira etapa deve propor e registrar aprovação dos limiares de frescor e precisão usando as medições. A quinta deve definir armazenamento e retenção, com aprovação de custos ou provedores adicionais. A pesquisa preliminar confirma resposta de posição em dois sentidos da 175T, sem comprovar cobertura contínua, precisão de ETA ou disponibilidade em todas as linhas.
+A primeira etapa deve propor e registrar aprovação dos limiares de frescor e precisão usando as medições. A primeira também define armazenamento da origem e retenção. A quinta pode evoluir índices e agregados, com aprovação de custos ou provedores adicionais quando necessários. A pesquisa preliminar confirma resposta de posição em dois sentidos da 175T, sem comprovar cobertura contínua, precisão de ETA ou disponibilidade em todas as linhas.
 
 ## Issues
 
