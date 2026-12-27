@@ -31,7 +31,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if git diff --quiet -- data/sptrans-stops.json; then
+          if git diff --quiet -- data/sptrans-stops.json && [ -z "$(git ls-files --others --exclude-standard 'data/sptrans-patterns-*.json.gz')" ]; then
             exit 0
           fi
           existing=$(gh pr list --state open --search 'in:title "chore: refresh GTFS catalog"' --json number --jq length)
@@ -43,7 +43,7 @@ jobs:
           git switch -c "$branch"
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data/sptrans-stops.json
+          git add data/sptrans-stops.json 'data/sptrans-patterns-*.json.gz'
           git commit -m 'chore: refresh GTFS catalog'
           git push origin "$branch"
           gh pr create --base main --head "$branch" --title 'chore: refresh GTFS catalog' --body 'Atualiza o cadastro estático oficial e as sequências de paradas. Importador, typecheck, testes e build foram executados neste workflow. Revisar alterações e publicar após aprovação. Ref #58, ADR-0006 e DEC-019. Previsões continuam atualizadas separadamente.'

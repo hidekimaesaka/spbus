@@ -16,6 +16,8 @@ A primeira etapa preserva observações operacionais selecionadas, ETAs oficiais
 
 Para o piloto de TRK-001, a decisão registrada na [ADR-0007](../architecture/adr/0007-eta-engine-and-observation-history.md) fixa 30 dias no contêiner primário e 37 dias totais na exportação diária, com sete dias de recuperação após a exclusão primária. O coletor permanece desligado até a validação do artefato GTFS de origem, custo real e ensaios operacionais.
 
+TRK-002 produz `sptrans-patterns-<SHA256 do ZIP>.json.gz` ao lado do catálogo schema 5. O catálogo referencia esse arquivo pelo hash da origem; o loader confere versão e hash e trata ausência ou incompatibilidade como geometria indisponível, preservando o catálogo de paradas legado. Cada ocorrência conserva `stopSequence`, horários e distância GTFS bruta; a projeção métrica pode ser nula quando a geometria é ambígua ou distante. Distâncias brutas sem unidade comprovada não substituem o eixo em metros. O ZIP de origem desse snapshot foi preservado no arquivo operacional da TRK-001.
+
 ## Critérios e etapas
 
 | ID | Critério de saída | Etapa / teste |

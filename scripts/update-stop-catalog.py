@@ -12,6 +12,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 import urllib.request
 import zipfile
+from route_patterns import build as build_patterns, write as write_patterns
 
 SOURCE = "https://www.sptrans.com.br/umbraco/Surface/PerfilDesenvolvedor/BaixarGTFS?memberName=sptrans"
 ROOT = Path(__file__).resolve().parents[1]
@@ -31,6 +32,7 @@ else:
 if len(archive) > MAX_DOWNLOAD_BYTES:
     raise ValueError("GTFS archive exceeds configured limit")
 
+archive_sha = hashlib.sha256(archive).hexdigest()
 with zipfile.ZipFile(io.BytesIO(archive)) as source:
     info = source.getinfo("stops.txt")
     if info.file_size > 10 * 1024 * 1024:
@@ -159,28 +161,38 @@ with zipfile.ZipFile(io.BytesIO(archive)) as source:
                     if normalized_name(endpoint) != normalized_name(headsign):
                         routes.append([code, endpoint, stop_ids, True, sequence_ids, travel_seconds])
 
+    pattern_snapshot = build_patterns(
+        source, {stop_id: (row[2], row[3]) for stop_id, row in rows.items()}, archive_sha
+    )
+
 if not rows:
     raise ValueError("No usable stops in archive")
 metadata = {
-    "schemaVersion": 4,
+    "schemaVersion": 5,
     "source": SOURCE,
     "retrievedAt": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-    "archiveSha256": hashlib.sha256(archive).hexdigest(),
+    "archiveSha256": archive_sha,
     "count": len(rows),
+    "patternsFile": f"sptrans-patterns-{archive_sha}.json.gz",
 }
 destination = args.output or ROOT / "data" / "sptrans-stops.json"
+pattern_destination = destination.with_name(metadata['patternsFile'])
 if destination.exists():
     try:
         previous = json.loads(destination.read_text(encoding="utf-8"))
         if (previous.get("metadata", {}).get("archiveSha256") == metadata["archiveSha256"]
                 and previous.get("metadata", {}).get("schemaVersion") == metadata["schemaVersion"]
                 and previous.get("stops") == sorted(rows.values(), key=lambda row: int(row[0]))
-                and previous.get("routes") == routes):
+                and previous.get("routes") == routes
+                and pattern_destination.exists()):
             print("Catalog unchanged; preserving the validated snapshot")
             raise SystemExit(0)
     except (ValueError, AttributeError):
         pass
-destination.parent.mkdir(exist_ok=True)
+destination.parent.mkdir(parents=True, exist_ok=True)
+pattern_temporary = pattern_destination.with_suffix('.tmp')
+write_patterns(pattern_snapshot, pattern_temporary)
+pattern_temporary.replace(pattern_destination)
 # One row per line makes source refreshes reviewable while keeping a compact snapshot.
 temporary = destination.with_suffix(".tmp")
 with temporary.open("w", encoding="utf-8") as out:

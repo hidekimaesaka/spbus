@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { StopCatalog, loadStopCatalog } from '../src/server/stop-catalog.js';
+import { loadPatternSnapshot } from '../src/server/route-patterns.js';
 import { buildApp } from '../src/server/app.js';
 import { mergeStops } from '../src/client/route.js';
 import type { Stop, StopPrediction } from '../src/shared/contracts.js';
@@ -21,6 +22,13 @@ const prediction: StopPrediction = {
 const catalog = new StopCatalog([['90015086', 'Av. Santos Dumont, 87', -23.527738, -46.631623]]);
 
 describe('GTFS — enriquecimento de paradas monitoradas', () => {
+  it('TC-07-02: carrega a geometria versionada junto do cadastro', () => {
+    const snapshot = loadPatternSnapshot('data/sptrans-stops.json');
+    expect(snapshot?.schemaVersion).toBe(1);
+    expect(snapshot?.patterns.length).toBeGreaterThan(2_000);
+    expect(snapshot?.patterns[0]?.occurrences[0]?.[0]).toBeTypeOf('number');
+    expect(loadPatternSnapshot('/nonexistent/catalog.json')).toBeUndefined();
+  });
   it('preenche endereço e nome de fallback somente com ID e localização compatíveis', () => {
     expect(catalog.enrichStop(stop)).toEqual({
       ...stop,
