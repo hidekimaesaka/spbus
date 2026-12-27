@@ -42,6 +42,7 @@ export async function replayTracker(
     );
     if (result.state && (result.reason === 'accepted' || result.reason === 'new_session'))
       states.set(key, result.state);
+    else if (result.reason === 'off_route') states.delete(key);
     output.push({
       receivedAt: item.receivedAt,
       responseId: item.responseId,

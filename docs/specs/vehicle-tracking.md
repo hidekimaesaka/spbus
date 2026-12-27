@@ -20,6 +20,8 @@ TRK-002 produz `sptrans-patterns-<SHA256 do ZIP>-<SHA256 do arquivo>.json.gz` ao
 
 TRK-003 usa transição pura por veículo e percurso explicitamente selecionado. A sessão operacional nasce do primeiro evento aceito e é distinta do `tripId` modelo do GTFS; troca de veículo, linha, percurso, versão do snapshot ou lacuna acima de 180 s inicia sessão nova. Capturas futuras/antigas, fora de ordem, fora do corredor, ambiguidades, saltos e recuos incompatíveis são rejeitados com motivo. Recuo pequeno é tratado como ruído sem reduzir progresso. Passagens inferidas conservam intervalo das duas capturas e IDs das evidências; ocorrência sem projeção e transição entre sessões não produz passagem. Os limites geométricos e temporais do módulo são hipóteses para calibração, não limiares aprovados de promoção. O replay libera registros por `receivedAt` e mantém a ordem do arquivo.
 
+Uma captura válida fora do corredor encerra a continuidade do veículo; no retorno nasce sessão nova, sem passagem inferida através do desvio/garagem. Capturas inválidas e saltos isolados não contam como prova de nova viagem e não criam passagens. O replay aplica a mesma regra de transição que a execução normal.
+
 ## Critérios e etapas
 
 | ID | Critério de saída | Etapa / teste |

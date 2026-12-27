@@ -153,7 +153,11 @@ export function trackObservation(
     !observation.vehicleId ||
     !observation.capturedAt ||
     observation.latitude === null ||
-    observation.longitude === null
+    observation.longitude === null ||
+    !Number.isFinite(observation.latitude) ||
+    !Number.isFinite(observation.longitude) ||
+    Math.abs(observation.latitude) > 90 ||
+    Math.abs(observation.longitude) > 180
   )
     return reject('invalid_observation');
   const captured = Date.parse(observation.capturedAt);
@@ -177,7 +181,8 @@ export function trackObservation(
     shape,
     config.corridorMeters,
   );
-  if (!candidates.length) return reject('off_route');
+  // An actual off-route fix breaks continuity: never infer a stop passage across a garage detour.
+  if (!candidates.length) return { state: null, reason: 'off_route', passages: [] };
   const plausible = reset
     ? candidates
     : candidates.filter((candidate) => {
