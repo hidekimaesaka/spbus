@@ -5,6 +5,7 @@ import { mergeStops, estimateArrivals, nextArrival, type RouteStop } from './rou
 import { formatDistance, nearestStop, type useLocationAccess } from './location.js';
 import { useRouteData } from './useRouteData.js';
 import { scheduleForStop } from './schedule.js';
+import { TransitIcon } from './TransitIcon.js';
 
 interface Props {
   line: Line;
@@ -61,14 +62,15 @@ export function ArrivalDisplay({
     );
   }
   return (
-    <div className="arrival">
+    <div className={'arrival ' + (arrival.estimated ? 'estimated-arrival' : 'live-arrival')}>
       <strong className="minutes">{remaining}</strong>
       <span className="absolute-time">Chegada às {displayClock(arrival.arrivalAt)}</span>
       {arrival.tracking?.gpsAssociation &&
       now >= Date.parse(arrival.tracking.positionCapturedAt) &&
       now - Date.parse(arrival.tracking.positionCapturedAt) < 90_000 ? (
-        <span className="tracking-gps" aria-label="Chegada rastreada por GPS">
-          <span className="sr-only">Rastreada por GPS</span>
+        <span className="gps-status">
+          <span className="tracking-gps" aria-hidden="true" />
+          <span>Rastreada por GPS</span>
         </span>
       ) : null}
       {arrival.estimated && (
@@ -168,7 +170,9 @@ export function Results({ line, onBack, onRemoved, locationAccess }: Props) {
           {data.circular && <p className="secondary">Itinerário circular completo.</p>}
           {closest && (
             <section className="nearest-summary" aria-labelledby="nearest-title">
-              <h2 id="nearest-title">{nearestLabel}</h2>
+              <h2 id="nearest-title">
+                <TransitIcon name="pin" /> {nearestLabel}
+              </h2>
               <p className="nearest-name">{closest.stop.name}</p>
               {display(closest.stop)}
               {closest.stop.name !== closest.stop.address && (
@@ -230,7 +234,9 @@ export function Results({ line, onBack, onRemoved, locationAccess }: Props) {
           )}
         </section>
         <section aria-labelledby="stops-title" className="stops-section">
-          <h2 id="stops-title">{fullCoverage ? 'Paradas da linha' : 'Paradas monitoradas'}</h2>
+          <h2 id="stops-title">
+            <TransitIcon name="route" /> {fullCoverage ? 'Paradas da linha' : 'Paradas monitoradas'}
+          </h2>
           {!fullCoverage && !loading && (
             <p className="secondary">
               Cobertura parcial: outras paradas podem estar mais próximas.
@@ -261,7 +267,7 @@ export function Results({ line, onBack, onRemoved, locationAccess }: Props) {
           >
             {retrying ? 'Atualizando…' : recovery ? 'Tentar novamente' : 'Atualizar previsões'}
           </button>
-          <ul className="stop-list">
+          <ul className={'stop-list' + (data.sequence?.length ? ' stop-list-ordered' : '')}>
             {stops.map((stop) => (
               <li
                 key={stop.id}

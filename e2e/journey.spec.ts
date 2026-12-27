@@ -429,5 +429,5 @@ test('MVP: programação GTFS e indicador de GPS na linha selecionada', async ({
   await expect(page.locator('.scheduled-arrival').first()).toContainText('Previsão programada');
   live = true;
   await page.getByRole('button', { name: 'Atualizar previsões' }).click();
-  await expect(page.getByLabel('Chegada rastreada por GPS')).toBeVisible();
+  await expect(page.getByText('Rastreada por GPS')).toBeVisible();
 });

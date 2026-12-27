@@ -1,25 +1,23 @@
 .setup-scene {
   pointer-events: none;
   color: var(--scene-text, #17243a);
-  font:
-    400 1em/1.55 'Roboto Mono',
-    monospace;
+  font: inherit;
   overflow-wrap: anywhere;
 }
 .setup-scene p {
   margin: 0.65em 0;
 }
-.arrival,
-.scene-logo {
+.setup-scene .arrival,
+.setup-scene .scene-logo {
   display: block;
   max-width: 100%;
   height: auto;
 }
-.arrival {
+.setup-scene .arrival {
   width: 14em;
   color: var(--scene-action, #234bbb);
 }
-.scene-logo {
+.setup-scene .scene-logo {
   width: 12em;
 }
 @media (prefers-reduced-motion: no-preference) {

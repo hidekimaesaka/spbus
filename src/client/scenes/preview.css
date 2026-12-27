@@ -13,8 +13,8 @@ main {
   color: var(--scene-text);
   padding: clamp(1rem, 5vw, 4rem);
   font:
-    1rem/1.55 'Roboto Mono',
-    monospace;
+    1rem/1.55 'Atkinson Hyperlegible Next',
+    sans-serif;
 }
 main[data-theme='Jardim'] {
   --scene-bg: #f3f8f4;

@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import type { FormEvent, KeyboardEvent } from 'react';
 import { normalizeQuery, validQuery, type Line } from '../shared/contracts.js';
 import { searchLines } from './api.js';
+import { TransitIcon } from './TransitIcon.js';
 
 interface Props {
   onSelect: (line: Line) => void;
@@ -42,7 +43,7 @@ export function LineSearch({ onSelect }: Props) {
           '--suggestion-height',
           `${Math.max(48, Math.floor((viewport?.height ?? window.innerHeight) * 0.45))}px`,
         );
-        list.scrollIntoView?.({ block: 'nearest', behavior: 'instant' });
+        list.scrollIntoView?.({ block: 'start', behavior: 'instant' });
       });
     };
     update();
@@ -219,11 +220,16 @@ export function LineSearch({ onSelect }: Props) {
                 onClick={() => select(line)}
                 className="suggestion"
               >
-                <span>
-                  <strong>{line.code}</strong>
-                  <span className="destination">
-                    Sentido {line.destination}
-                    {line.circular ? ' · Circular' : ''}
+                <span className="suggestion-content">
+                  <span className="suggestion-icon">
+                    <TransitIcon name="bus" />
+                  </span>
+                  <span>
+                    <strong>{line.code}</strong>
+                    <span className="destination">
+                      Sentido {line.destination}
+                      {line.circular ? ' · Circular' : ''}
+                    </span>
                   </span>
                 </span>
                 <span aria-hidden="true" className="chevron">

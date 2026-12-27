@@ -161,7 +161,7 @@ As dimensões são das imagens rasterizadas. Família e tamanho tipográficos ex
 | Fundo de destaque | `#EFF6FF` |
 | Texto de destaque | `#0F172A` |
 
-Fonte escolhida: Roboto Mono, armazenada com o aplicativo. Os controles terão áreas de interação de pelo menos 48 × 48 CSS px. Os minutos recebem maior escala visual do que o horário absoluto.
+Fonte escolhida: Atkinson Hyperlegible Next, armazenada com o aplicativo. Os controles terão áreas de interação de pelo menos 48 × 48 CSS px. Os minutos recebem maior escala visual do que o horário absoluto.
 
 No mobile, o resumo do ponto fica antes da lista. No desktop, o resumo também precede a lista, em coluna única. O layout deve refluir para uma coluna, guardar a ordem semântica e acomodar textos extensos.
 

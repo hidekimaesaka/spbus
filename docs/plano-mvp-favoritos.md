@@ -1,6 +1,6 @@
 # Plano proposto — Primeira abertura e favoritos do SP Bus
 
-Plano aprovado para execução pelo responsável pelo produto. O objetivo é reduzir o tempo entre abrir o app e consultar o ônibus de uso habitual. Direção visual definida pelo responsável: minimalismo, baixo esforço cognitivo, informações diretas e sofisticação. Os temas aprovados são Cobalto (padrão), Jardim e Ameixa. A fonte escolhida é Roboto Mono. Na abertura, um ônibus chega ao ponto e revela o agradecimento. Na finalização, o logo hidekimsk aparece suavemente. Na inicial, a saudação pelo nome é discreta e as linhas e seus destinos recebem destaque.
+Plano aprovado para execução pelo responsável pelo produto. O objetivo é reduzir o tempo entre abrir o app e consultar o ônibus de uso habitual. Direção visual definida pelo responsável: minimalismo, baixo esforço cognitivo, informações diretas e sofisticação. Os temas aprovados são Cobalto (padrão), Jardim e Ameixa. A fonte inicialmente escolhida foi Roboto Mono, substituída por Atkinson Hyperlegible Next no redesign da #87. Na abertura, um ônibus chega ao ponto e revela o agradecimento. Na finalização, o logo hidekimsk aparece suavemente. Na inicial, a saudação pelo nome é discreta e as linhas e seus destinos recebem destaque.
 
 | Ordem | Entrega | Critério para avançar |
 | --- | --- | --- |
