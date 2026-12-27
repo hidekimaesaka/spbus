@@ -103,6 +103,27 @@ def build(source, stops, source_sha):
         for row in rows(source, 'trips.txt')
         if row.get('route_id') and row.get('shape_id')
     }
+    frequencies = {}
+    invalid_frequency_trips = set()
+    if 'frequencies.txt' in source.namelist():
+        for row in rows(source, 'frequencies.txt'):
+            trip_id = row.get('trip_id')
+            if not trip_id or trip_id not in trips:
+                continue
+            try:
+                start = gtfs_seconds(row.get('start_time'))
+                end = gtfs_seconds(row.get('end_time'))
+                headway = int(row.get('headway_secs', ''))
+                exact = row.get('exact_times', '')
+                if start >= end or headway <= 0 or exact not in ('', '0', '1'):
+                    raise ValueError('invalid frequency')
+                frequencies.setdefault(trip_id, []).append([start, end, headway, exact == '1'])
+            except (TypeError, ValueError):
+                invalid_frequency_trips.add(trip_id)
+    for trip_id in invalid_frequency_trips:
+        frequencies.pop(trip_id, None)
+    for ranges in frequencies.values():
+        ranges.sort()
     shapes = {}
     if 'shapes.txt' in source.namelist():
         for row in rows(source, 'shapes.txt'):
@@ -183,9 +204,21 @@ def build(source, stops, source_sha):
         'schemaVersion': 1, 'sourceGtfsSha256': source_sha,
         'services': services,
         'serviceExceptions': exceptions,
+        'frequencies': frequencies,
         'shapes': {key: geometry[key] for key in sorted(used_shapes)},
         'patterns': patterns,
     }
+
+
+def gtfs_seconds(value):
+    """GTFS service-day clock (hours may exceed 24)."""
+    parts = value.split(':')
+    if len(parts) != 3 or any(len(part) != 2 or not part.isascii() or not part.isdigit() for part in parts):
+        raise ValueError('invalid GTFS time')
+    hour, minute, second = map(int, parts)
+    if minute > 59 or second > 59:
+        raise ValueError('invalid GTFS time')
+    return hour * 3600 + minute * 60 + second
 
 
 def write(snapshot, path):

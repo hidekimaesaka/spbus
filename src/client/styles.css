@@ -363,3 +363,49 @@ summary:focus-visible {
 .arrival .secondary {
   display: block;
 }
+
+.tracking-gps {
+  --gps-green: #16a34a;
+  --gps-green-static: #166534;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-left: 0.5rem;
+  background: var(--gps-green);
+  border-radius: 50%;
+  position: relative;
+  animation: 1.2s ease-in-out infinite alternate pulse-gps;
+}
+.tracking-gps::before {
+  content: '';
+  position: absolute;
+  width: 0.75rem;
+  height: 0.75rem;
+  background: currentColor;
+  border-radius: 50%;
+  color: var(--foreground);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tracking-gps {
+    animation: none;
+    background: var(--gps-green-static);
+  }
+}
+@keyframes pulse-gps {
+  from { transform: scale(1); }
+  to { transform: scale(1.15); }
+}
+
+/* Gray scheduled time */
+.scheduled-arrival {
+  color: var(--secondary);
+}
+.scheduled-arrival .minutes {
+  font-weight: 700;
+}
+.scheduled-arrival .secondary {
+  font-size: 0.875rem;
+  line-height: 1.2;
+}

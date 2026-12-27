@@ -104,3 +104,7 @@ REQ-004/006/007/009/010/013/014/015 → SPEC-007 / ADR-0007 proposto → TRK-001
 ## Melhoria imediata da experiência de previsões
 
 REQ-006/007/010 → [SPEC-005](specs/arrival-predictions.md) / DES-001/002 → [#75](https://github.com/hidekimaesaka/spbus/issues/75) → AC-MVP-01 / AC-05-04 → TC-MVP-01 (`tests/client.test.tsx`, `tests/refresh.test.tsx`, `e2e/journey.spec.ts`). A interface não promete contagem regressiva baseada em dados desatualizados; não depende da ativação do ETA Engine.
+
+## Programação aproximada e indicador GPS
+
+REQ-006/010/013/015 → [SPEC-005](specs/arrival-predictions.md) / [SPEC-007](specs/vehicle-tracking.md) / DES-001/002 → [#77](https://github.com/hidekimaesaka/spbus/issues/77) (aberta) → AC-05-09 a 12 / TC-05-09 a 12 planejados. HH:mm cinza ainda depende de decisão sobre representação da frequência e critérios próprios; verde animado exige GPS recente associado e depende de #64/#65/#67. Não alterar as referências Penpot sem aprovação.
