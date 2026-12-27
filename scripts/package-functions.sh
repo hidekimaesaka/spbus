@@ -12,6 +12,16 @@ cp package.json package-lock.json host.json "$staging/"
 mkdir -p "$staging/dist/server" "$staging/data"
 cp -R dist/server/* "$staging/dist/server/"
 cp data/sptrans-stops.json "$staging/data/"
+python3 - "$staging/data" <<'PY'
+import json
+import pathlib
+import shutil
+import sys
+
+name = json.loads(pathlib.Path('data/sptrans-stops.json').read_text())['metadata'].get('patternsFile')
+if name:
+    shutil.copy2(pathlib.Path('data') / name, pathlib.Path(sys.argv[1]) / name)
+PY
 (
   cd "$staging"
   npm ci --omit=dev --ignore-scripts >&2

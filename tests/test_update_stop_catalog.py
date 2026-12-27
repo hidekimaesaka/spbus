@@ -1,6 +1,7 @@
 import csv
 import io
 import json
+import gzip
 import subprocess
 import tempfile
 import unittest
@@ -27,13 +28,18 @@ class ImportCatalogTest(unittest.TestCase):
                         writer.writerow([trip, stop, sequence, f"07:{sequence * 2:02d}:00" if timings else ""])
                 feed.writestr('stop_times.txt', stream.getvalue())
             subprocess.run(['python3', str(SCRIPT), '--zip', str(archive), '--output', str(output)], check=True, capture_output=True)
-            return json.loads(output.read_text())
+            result = json.loads(output.read_text())
+            pattern_path = output.with_name(result['metadata']['patternsFile'])
+            self.assertTrue(pattern_path.exists())
+            result['pattern_snapshot'] = json.loads(gzip.open(pattern_path, 'rt').read())
+            return result
 
     def test_preserves_real_sequence_instead_of_sorting_ids(self):
         result = self.run_import()
         self.assertEqual(result['routes'][0][4], ['3', '1', '2'])
         self.assertEqual(result['routes'][0][2], ['1', '2', '3'])
-        self.assertEqual(result['metadata']['schemaVersion'], 4)
+        self.assertEqual(result['metadata']['schemaVersion'], 5)
+        self.assertEqual(result['metadata']['archiveSha256'], result['pattern_snapshot']['sourceGtfsSha256'])
 
     def test_timing_profile_and_missing_times(self):
         self.assertEqual(self.run_import()['routes'][0][5], [0, 120, 240])
