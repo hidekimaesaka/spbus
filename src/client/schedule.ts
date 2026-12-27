@@ -28,6 +28,7 @@ export function scheduledArrival(
   _stop: RouteStop,
   _now: number,
   _frequencies?: ReadonlyArray<[startSeconds: number, endSeconds: number, headwaySeconds: number, exactTimes: boolean]>,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   _travelFromOriginSeconds = 0,
 ): ScheduledArrival | null {
   // TODO: integrate with pattern snapshot to find tripId, serviceId, stop sequence,
