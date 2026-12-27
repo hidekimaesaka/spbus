@@ -101,3 +101,18 @@ Publicação segura e operação.
 | D03 | Validate production behavior and operational limits | 3 | D02, Q05 |
 
 Entrega: fundação e validação → busca e resultados → localização e interface → QA → publicação. Integração, design e testes podem avançar em paralelo conforme bloqueadores.
+
+## Evolução de rastreamento por posição — SPEC-007
+
+Solicitada pelo responsável em 27/12/2026 após a [pesquisa](architecture/live-transit-research.md). Base funcional entregue na #58 / DEC-019. Etapas planejadas na milestone Bus Tracking, com resumo, critérios e dependências nativas nas issues.
+
+| Ref | Issue | Bloqueadores |
+|---|---|---|
+| TRK-001 | [001 — Validar cobertura e frescor das posições da SPTrans](https://github.com/hidekimaesaka/spbus/issues/62) | #58 |
+| TRK-002 | [002 — Preservar geometria e vínculos de percurso no catálogo GTFS](https://github.com/hidekimaesaka/spbus/issues/63) | #58 |
+| TRK-003 | [003 — Integrar posições recentes e associar veículos ao percurso](https://github.com/hidekimaesaka/spbus/issues/64) | #62, #63 |
+| TRK-004 | [004 — Calcular chegadas pela posição do ônibus e integrar ao resumo próximo](https://github.com/hidekimaesaka/spbus/issues/65) | #64, #58 |
+| TRK-005 | [005 — Calibrar tempos com histórico operacional por trecho e faixa horária](https://github.com/hidekimaesaka/spbus/issues/66) | #64, #65 |
+| TRK-006 | [006 — Validar precisão, usabilidade e publicação do rastreamento aprimorado](https://github.com/hidekimaesaka/spbus/issues/67) | #65, #66, #39/#42 para produção |
+
+Critérios AC-07-01 a AC-07-06 e testes planejados TC-07-01 a TC-07-06 na [SPEC-007](specs/vehicle-tracking.md). Limiar de precisão e decisões de armazenamento serão aprovados nas etapas correspondentes antes da parte dependente.
