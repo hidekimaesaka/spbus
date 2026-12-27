@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
 import { BlobServiceClient, type ContainerClient } from '@azure/storage-blob';
 import type { ArchiveRecord, BatchInput, Manifest, ObservationRecord } from './archive.js';
 import { COLLECTOR_VERSION, OBSERVATION_SCHEMA } from './observations.js';
@@ -40,7 +41,7 @@ export class BlobObservationArchive {
     await this.exports.createIfNotExists({ access: undefined });
     const bytes = await readFile(this.catalogPath);
     const catalog = JSON.parse(bytes.toString('utf8')) as {
-      metadata?: { archiveSha256?: unknown };
+      metadata?: { archiveSha256?: unknown; patternsFile?: unknown };
     };
     const sha = sha256(bytes);
     const name = `snapshots/${sha}.json`;
@@ -55,6 +56,27 @@ export class BlobObservationArchive {
       throw new Error('CATALOG_SNAPSHOT_INTEGRITY_FAILURE');
     const sourceSha =
       typeof catalog.metadata?.archiveSha256 === 'string' ? catalog.metadata.archiveSha256 : null;
+    if (catalog.metadata?.patternsFile !== undefined) {
+      const file = catalog.metadata.patternsFile;
+      if (
+        typeof file !== 'string' ||
+        !sourceSha ||
+        !/^[a-f0-9]{64}$/.test(sourceSha) ||
+        file !== `sptrans-patterns-${sourceSha}.json.gz`
+      )
+        throw new Error('INVALID_PATTERN_REFERENCE');
+      const geometry = await readFile(join(dirname(this.catalogPath), file));
+      const name = `snapshots/${file}`;
+      try {
+        await this.primary
+          .getBlockBlobClient(name)
+          .upload(geometry, geometry.length, { conditions: { ifNoneMatch: '*' } });
+      } catch (error) {
+        if (!existing(error)) throw error;
+      }
+      if (sha256(await this.download(this.primary, name)) !== sha256(geometry))
+        throw new Error('PATTERN_SNAPSHOT_INTEGRITY_FAILURE');
+    }
     if (sourceSha) {
       const source = this.primary.getBlockBlobClient(`gtfs/${sourceSha}.zip`);
       if (!(await source.exists())) {
@@ -331,7 +353,11 @@ export class BlobObservationArchive {
     for await (const blob of this.primary.listBlobsFlat({ prefix: `batches/${day}/` }))
       if (/\.(jsonl|manifest\.json)$/.test(blob.name)) names.push(blob.name);
     for await (const blob of this.primary.listBlobsFlat({ prefix: 'snapshots/' }))
-      if (blob.name.endsWith('.json')) names.push(blob.name);
+      if (
+        blob.name.endsWith('.json') ||
+        /^snapshots\/sptrans-patterns-[a-f0-9]{64}\.json\.gz$/.test(blob.name)
+      )
+        names.push(blob.name);
     for await (const blob of this.primary.listBlobsFlat({ prefix: 'gtfs/' }))
       if (blob.name.endsWith('.zip')) names.push(blob.name);
     names.sort();

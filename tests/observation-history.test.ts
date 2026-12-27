@@ -243,17 +243,48 @@ describe('TRK-001 / AC-07-01 / TC-07-01 — histórico operacional', () => {
     }
   });
 
+  it('preserva geometria versionada no arquivo local e na restauração', async () => {
+    const f = await fixture();
+    try {
+      const sourceSha = 'a'.repeat(64);
+      const name = `sptrans-patterns-${sourceSha}.json.gz`;
+      await writeFile(join(f.root, name), 'geometry fixture');
+      await writeFile(
+        f.catalogPath,
+        JSON.stringify({
+          metadata: { schemaVersion: 5, archiveSha256: sourceSha, patternsFile: name },
+          stops: [],
+          routes: [],
+        }),
+      );
+      const archive = new ObservationArchive(join(f.root, 'history'), f.catalogPath);
+      await archive.open();
+      const exported = join(f.root, 'export');
+      await archive.exportTo(exported);
+      expect(await readFile(join(exported, 'snapshots', name), 'utf8')).toBe('geometry fixture');
+      await archive.close();
+      await writeFile(join(f.root, name), 'different geometry');
+      await expect(
+        new ObservationArchive(join(f.root, 'history'), f.catalogPath).open(),
+      ).rejects.toThrow('PATTERN_SNAPSHOT_INTEGRITY_FAILURE');
+    } finally {
+      await f.cleanup();
+    }
+  });
+
   it('arquiva em Blob com criação condicional, recupera órfão e exporta antes da retenção', async () => {
     const f = await fixture();
     try {
       const source = Buffer.from('synthetic gtfs fixture');
       const sourceSha = createHash('sha256').update(source).digest('hex');
+      const patternName = `sptrans-patterns-${sourceSha}.json.gz`;
+      await writeFile(join(f.root, patternName), 'geometry fixture');
       const gtfsPath = join(f.root, 'source.zip');
       await writeFile(gtfsPath, source);
       await writeFile(
         f.catalogPath,
         JSON.stringify({
-          metadata: { schemaVersion: 4, archiveSha256: sourceSha },
+          metadata: { schemaVersion: 5, archiveSha256: sourceSha, patternsFile: patternName },
           stops: [],
           routes: [],
         }),
@@ -356,8 +387,8 @@ describe('TRK-001 / AC-07-01 / TC-07-01 — histórico operacional', () => {
         duplicates: 1,
         gpsAgeP90Seconds: 18,
       });
-      expect(await recovered.exportDay('2026-12-27')).toMatchObject({ copied: 6 });
-      expect(await recovered.exportDay('2026-12-27')).toMatchObject({ copied: 6 });
+      expect(await recovered.exportDay('2026-12-27')).toMatchObject({ copied: 7 });
+      expect(await recovered.exportDay('2026-12-27')).toMatchObject({ copied: 7 });
       let delayed = Date.parse('2026-12-27T12:02:00Z');
       await new ObservationCollector(
         client,
@@ -365,8 +396,9 @@ describe('TRK-001 / AC-07-01 / TC-07-01 — histórico operacional', () => {
         PILOT_CONFIG,
         () => new Date((delayed += 1000)),
       ).cycle();
-      expect(await recovered.exportDay('2026-12-27')).toMatchObject({ copied: 8 });
+      expect(await recovered.exportDay('2026-12-27')).toMatchObject({ copied: 9 });
       const exports = containers.get('eta-exports')!;
+      expect(exports.get(`snapshots/${patternName}`)?.data.toString()).toBe('geometry fixture');
       const exportedBatch = exports.get(batchName)!;
       exports.set(batchName, { data: Buffer.from('corrupt') });
       await expect(recovered.prunePrimary('2026-12-28')).rejects.toThrow(

@@ -1,5 +1,15 @@
 import { createHash, randomUUID } from 'node:crypto';
-import { copyFile, mkdir, open, readFile, readdir, rename, rm, stat } from 'node:fs/promises';
+import {
+  copyFile,
+  mkdir,
+  open,
+  readFile,
+  readdir,
+  rename,
+  rm,
+  stat,
+  writeFile,
+} from 'node:fs/promises';
 import { hostname } from 'node:os';
 import { dirname, join } from 'node:path';
 import {
@@ -139,10 +149,31 @@ export class ObservationArchive {
 
   private async snapshotCatalog(): Promise<void> {
     const data = await readFile(this.catalogPath);
-    const catalog = JSON.parse(data.toString('utf8')) as { metadata?: { archiveSha256?: unknown } };
+    const catalog = JSON.parse(data.toString('utf8')) as {
+      metadata?: { archiveSha256?: unknown; patternsFile?: unknown };
+    };
     this.catalogSha256 = digest(data);
     this.sourceGtfsSha256 =
       typeof catalog.metadata?.archiveSha256 === 'string' ? catalog.metadata.archiveSha256 : null;
+    if (catalog.metadata?.patternsFile !== undefined) {
+      const name = catalog.metadata.patternsFile;
+      if (
+        typeof name !== 'string' ||
+        !this.sourceGtfsSha256 ||
+        name !== `sptrans-patterns-${this.sourceGtfsSha256}.json.gz` ||
+        !/^[a-f0-9]{64}$/.test(this.sourceGtfsSha256)
+      )
+        throw new Error('INVALID_PATTERN_REFERENCE');
+      const bytes = await readFile(join(dirname(this.catalogPath), name));
+      const target = join(this.snapshots, name);
+      try {
+        await writeFile(target, bytes, { flag: 'wx' });
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
+      }
+      if (digest(await readFile(target)) !== digest(bytes))
+        throw new Error('PATTERN_SNAPSHOT_INTEGRITY_FAILURE');
+    }
     const target = join(this.snapshots, `${this.catalogSha256}.json`);
     try {
       await stat(target);
@@ -365,7 +396,10 @@ export class ObservationArchive {
       if (/^\d{12}\.(jsonl|manifest\.json)$/.test(name))
         await copyFile(join(this.batches, name), join(destination, 'batches', name));
     for (const name of await readdir(this.snapshots))
-      if (/^[a-f0-9]{64}\.json$/.test(name))
+      if (
+        /^[a-f0-9]{64}\.json$/.test(name) ||
+        /^sptrans-patterns-[a-f0-9]{64}\.json\.gz$/.test(name)
+      )
         await copyFile(join(this.snapshots, name), join(destination, 'snapshots', name));
     await readFile(join(destination, 'snapshots', `${this.catalogSha256}.json`));
   }
