@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { StopCatalog, loadStopCatalog } from '../src/server/stop-catalog.js';
-import { loadPatternSnapshot } from '../src/server/route-patterns.js';
+import { loadPatternSnapshot, patternReference } from '../src/server/route-patterns.js';
+import { createHash } from 'node:crypto';
 import { buildApp } from '../src/server/app.js';
 import { mergeStops } from '../src/client/route.js';
 import type { Stop, StopPrediction } from '../src/shared/contracts.js';
@@ -28,6 +29,13 @@ describe('GTFS — enriquecimento de paradas monitoradas', () => {
     expect(snapshot?.patterns.length).toBeGreaterThan(2_000);
     expect(snapshot?.patterns[0]?.occurrences[0]?.[0]).toBeTypeOf('number');
     expect(loadPatternSnapshot('/nonexistent/catalog.json')).toBeUndefined();
+    const source = 'a'.repeat(64);
+    const data = Buffer.from('fixture');
+    const hash = createHash('sha256').update(data).digest('hex');
+    const name = `sptrans-patterns-${source}-${hash}.json.gz`;
+    expect(patternReference(name, source, data)).toBe(true);
+    expect(patternReference(name, source, Buffer.from('changed'))).toBe(false);
+    expect(patternReference(`sptrans-patterns-${source}.json.gz`, source, data)).toBe(true);
   });
   it('preenche endereço e nome de fallback somente com ID e localização compatíveis', () => {
     expect(catalog.enrichStop(stop)).toEqual({

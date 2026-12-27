@@ -12,6 +12,7 @@ import {
 } from 'node:fs/promises';
 import { hostname } from 'node:os';
 import { dirname, join } from 'node:path';
+import { patternReference } from '../route-patterns.js';
 import {
   COLLECTOR_VERSION,
   OBSERVATION_SCHEMA,
@@ -160,11 +161,13 @@ export class ObservationArchive {
       if (
         typeof name !== 'string' ||
         !this.sourceGtfsSha256 ||
-        name !== `sptrans-patterns-${this.sourceGtfsSha256}.json.gz` ||
+        !/^sptrans-patterns-[a-f0-9]{64}(?:-[a-f0-9]{64})?\.json\.gz$/.test(name) ||
         !/^[a-f0-9]{64}$/.test(this.sourceGtfsSha256)
       )
         throw new Error('INVALID_PATTERN_REFERENCE');
       const bytes = await readFile(join(dirname(this.catalogPath), name));
+      if (!patternReference(name, this.sourceGtfsSha256, bytes))
+        throw new Error('PATTERN_SNAPSHOT_INTEGRITY_FAILURE');
       const target = join(this.snapshots, name);
       try {
         await writeFile(target, bytes, { flag: 'wx' });
@@ -398,7 +401,7 @@ export class ObservationArchive {
     for (const name of await readdir(this.snapshots))
       if (
         /^[a-f0-9]{64}\.json$/.test(name) ||
-        /^sptrans-patterns-[a-f0-9]{64}\.json\.gz$/.test(name)
+        /^sptrans-patterns-[a-f0-9]{64}(?:-[a-f0-9]{64})?\.json\.gz$/.test(name)
       )
         await copyFile(join(this.snapshots, name), join(destination, 'snapshots', name));
     await readFile(join(destination, 'snapshots', `${this.catalogSha256}.json`));

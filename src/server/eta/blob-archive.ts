@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
+import { patternReference } from '../route-patterns.js';
 import { BlobServiceClient, type ContainerClient } from '@azure/storage-blob';
 import type { ArchiveRecord, BatchInput, Manifest, ObservationRecord } from './archive.js';
 import { COLLECTOR_VERSION, OBSERVATION_SCHEMA } from './observations.js';
@@ -62,10 +63,12 @@ export class BlobObservationArchive {
         typeof file !== 'string' ||
         !sourceSha ||
         !/^[a-f0-9]{64}$/.test(sourceSha) ||
-        file !== `sptrans-patterns-${sourceSha}.json.gz`
+        !/^sptrans-patterns-[a-f0-9]{64}(?:-[a-f0-9]{64})?\.json\.gz$/.test(file)
       )
         throw new Error('INVALID_PATTERN_REFERENCE');
       const geometry = await readFile(join(dirname(this.catalogPath), file));
+      if (!patternReference(file, sourceSha, geometry))
+        throw new Error('PATTERN_SNAPSHOT_INTEGRITY_FAILURE');
       const name = `snapshots/${file}`;
       try {
         await this.primary
@@ -355,7 +358,7 @@ export class BlobObservationArchive {
     for await (const blob of this.primary.listBlobsFlat({ prefix: 'snapshots/' }))
       if (
         blob.name.endsWith('.json') ||
-        /^snapshots\/sptrans-patterns-[a-f0-9]{64}\.json\.gz$/.test(blob.name)
+        /^snapshots\/sptrans-patterns-[a-f0-9]{64}(?:-[a-f0-9]{64})?\.json\.gz$/.test(blob.name)
       )
         names.push(blob.name);
     for await (const blob of this.primary.listBlobsFlat({ prefix: 'gtfs/' }))

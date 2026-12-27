@@ -1,6 +1,20 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
+import { createHash } from 'node:crypto';
+
+export function patternReference(name: unknown, sourceSha: unknown, bytes: Buffer): boolean {
+  if (
+    typeof name !== 'string' ||
+    typeof sourceSha !== 'string' ||
+    !/^[a-f0-9]{64}$/.test(sourceSha)
+  )
+    return false;
+  const legacy = `sptrans-patterns-${sourceSha}.json.gz`;
+  if (name === legacy) return true;
+  const contentHash = createHash('sha256').update(bytes).digest('hex');
+  return name === `sptrans-patterns-${sourceSha}-${contentHash}.json.gz`;
+}
 
 export type ShapePoint = [
   latitude: number,
@@ -45,11 +59,16 @@ export function loadPatternSnapshot(catalogPath: string): PatternSnapshot | unde
     };
     const hash = catalog.metadata?.archiveSha256;
     const name = catalog.metadata?.patternsFile;
-    if (!hash || !/^[a-f0-9]{64}$/.test(hash) || name !== `sptrans-patterns-${hash}.json.gz`)
+    if (
+      !hash ||
+      !name ||
+      !/^[a-f0-9]{64}$/.test(hash) ||
+      !/^sptrans-patterns-[a-f0-9]{64}(?:-[a-f0-9]{64})?\.json\.gz$/.test(name)
+    )
       return undefined;
-    const snapshot = JSON.parse(
-      gunzipSync(readFileSync(join(dirname(catalogPath), name))).toString('utf8'),
-    ) as PatternSnapshot;
+    const bytes = readFileSync(join(dirname(catalogPath), name));
+    if (!patternReference(name, hash, bytes)) return undefined;
+    const snapshot = JSON.parse(gunzipSync(bytes).toString('utf8')) as PatternSnapshot;
     if (
       snapshot.schemaVersion !== 1 ||
       snapshot.sourceGtfsSha256 !== hash ||
