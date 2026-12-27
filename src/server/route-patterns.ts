@@ -48,6 +48,11 @@ export interface PatternSnapshot {
     [boolean, boolean, boolean, boolean, boolean, boolean, boolean, string, string]
   >;
   serviceExceptions?: [serviceId: string, date: string, exceptionType: 1 | 2][];
+  /** GTFS service-day seconds; optional for older snapshots. No phase implied when exactTimes=false. */
+  frequencies?: Record<
+    string,
+    [startSeconds: number, endSeconds: number, headwaySeconds: number, exactTimes: boolean][]
+  >;
   shapes: Record<string, { points: ShapePoint[]; rawToMeters: number | null; rawUnit: string }>;
   patterns: RoutePattern[];
 }

@@ -4,6 +4,12 @@ export interface RouteArrival extends Arrival {
   estimated?: boolean;
   estimateMethod?: 'schedule' | 'fixed';
   referenceAt?: string;
+  /** When true, arrival is proven to have recent GPS position linked to vehicle and sense. */
+  tracking?: {
+    gpsAssociation: true;
+    /** Timestamp of the GPS position that confirms this arrival. */
+    positionCapturedAt: string;
+  };
 }
 
 export interface RouteStop extends Stop {

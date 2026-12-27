@@ -16,19 +16,36 @@ export function ArrivalDisplay({
   stop,
   now,
   predictions,
+  scheduledArrival,
   failed = false,
   stale = false,
 }: {
   stop: RouteStop;
   now: number;
   predictions: PredictionsResponse | null;
+  /** ISO 8601 UTC time; if present, shows a gray scheduled time */
+  scheduledArrival?: string;
   failed?: boolean;
   stale?: boolean;
 }) {
   const arrival = nextArrival(stop.arrivals, now);
   const generated = Date.parse(arrival?.referenceAt ?? predictions?.generatedAt ?? '');
   const missing = failed && !predictions ? 'Previsão indisponível' : 'Sem previsão no momento';
-  if (!Number.isFinite(generated)) return <span className="secondary">{missing}</span>;
+  if (!Number.isFinite(generated)) {
+    if (scheduledArrival) {
+      const scheduledRemaining = remainingTime(scheduledArrival, now);
+      return scheduledRemaining ? (
+        <div className="arrival scheduled-arrival">
+          <strong className="minutes">{scheduledRemaining}</strong>
+          <span className="absolute-time">Previsão programada às {displayClock(scheduledArrival)}</span>
+          <span className="secondary">Horário aproximado da programação · sem confirmação em tempo real</span>
+        </div>
+      ) : (
+        <span className="secondary">{missing}</span>
+      );
+    }
+    return <span className="secondary">{missing}</span>;
+  }
   if (stale || now - generated >= 90_000) {
     const arrival = stop.arrivals[0];
     return arrival ? (
@@ -41,11 +58,30 @@ export function ArrivalDisplay({
     );
   }
   const remaining = arrival ? remainingTime(arrival.arrivalAt, now) : null;
-  if (!arrival || !remaining) return <span className="secondary">Sem previsão no momento</span>;
+  if (!arrival || !remaining) {
+    if (scheduledArrival) {
+      const scheduledRemaining = remainingTime(scheduledArrival, now);
+      return scheduledRemaining ? (
+        <div className="arrival scheduled-arrival">
+          <strong className="minutes">{scheduledRemaining}</strong>
+          <span className="absolute-time">Previsão programada às {displayClock(scheduledArrival)}</span>
+          <span className="secondary">Horário aproximado da programação · sem confirmação em tempo real</span>
+        </div>
+      ) : (
+        <span className="secondary">{missing}</span>
+      );
+    }
+    return <span className="secondary">{missing}</span>;
+  }
   return (
     <div className="arrival">
       <strong className="minutes">{remaining}</strong>
       <span className="absolute-time">Chegada às {displayClock(arrival.arrivalAt)}</span>
+      {arrival.tracking?.gpsAssociation ? (
+        <span className="tracking-gps" aria-label="Chegada rastreada por GPS">
+          <span className="sr-only">Rastreada por GPS</span>
+        </span>
+      ) : null}
       {arrival.estimated && (
         <span className="secondary">
           Estimativa calculada
@@ -95,6 +131,8 @@ export function Results({ line, onBack, onRemoved, locationAccess }: Props) {
       stop={stop}
       now={now}
       predictions={data.predictions}
+      // TODO: compute scheduled arrival from pattern snapshot
+      scheduledArrival={undefined}
       failed={data.predictionsFailed}
       stale={data.predictions?.stale}
     />
