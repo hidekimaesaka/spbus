@@ -167,15 +167,19 @@ with zipfile.ZipFile(io.BytesIO(archive)) as source:
 
 if not rows:
     raise ValueError("No usable stops in archive")
+destination = args.output or ROOT / "data" / "sptrans-stops.json"
+destination.parent.mkdir(parents=True, exist_ok=True)
+pattern_temporary = destination.with_name(destination.name + '.patterns.tmp')
+write_patterns(pattern_snapshot, pattern_temporary)
+pattern_sha = hashlib.sha256(pattern_temporary.read_bytes()).hexdigest()
 metadata = {
     "schemaVersion": 5,
     "source": SOURCE,
     "retrievedAt": datetime.now(timezone.utc).isoformat(timespec="seconds"),
     "archiveSha256": archive_sha,
     "count": len(rows),
-    "patternsFile": f"sptrans-patterns-{archive_sha}.json.gz",
+    "patternsFile": f"sptrans-patterns-{archive_sha}-{pattern_sha}.json.gz",
 }
-destination = args.output or ROOT / "data" / "sptrans-stops.json"
 pattern_destination = destination.with_name(metadata['patternsFile'])
 if destination.exists():
     try:
@@ -184,14 +188,14 @@ if destination.exists():
                 and previous.get("metadata", {}).get("schemaVersion") == metadata["schemaVersion"]
                 and previous.get("stops") == sorted(rows.values(), key=lambda row: int(row[0]))
                 and previous.get("routes") == routes
-                and pattern_destination.exists()):
+                and previous.get("metadata", {}).get("patternsFile") == metadata["patternsFile"]
+                and pattern_destination.exists()
+                and hashlib.sha256(pattern_destination.read_bytes()).hexdigest() == pattern_sha):
+            pattern_temporary.unlink()
             print("Catalog unchanged; preserving the validated snapshot")
             raise SystemExit(0)
-    except (ValueError, AttributeError):
+    except (ValueError, AttributeError, OSError, EOFError):
         pass
-destination.parent.mkdir(parents=True, exist_ok=True)
-pattern_temporary = pattern_destination.with_suffix('.tmp')
-write_patterns(pattern_snapshot, pattern_temporary)
 pattern_temporary.replace(pattern_destination)
 # One row per line makes source refreshes reviewable while keeping a compact snapshot.
 temporary = destination.with_suffix(".tmp")
