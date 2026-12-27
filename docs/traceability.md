@@ -112,3 +112,7 @@ REQ-006/010/013/015 → [SPEC-005](specs/arrival-predictions.md) / [SPEC-007](sp
 ## Horários do MVP
 
 REQ-006/009/010/013/015 → SPEC-005 / DES-001/002 → [#80](https://github.com/hidekimaesaka/spbus/issues/80) → AC-05-09 a 12 → `tests/schedule.test.ts`, `tests/server.test.ts`, `tests/client.test.tsx` e `e2e/journey.spec.ts`. A #80 consolida as antigas #62–#67 e #77.
+
+## Configuração inicial e favoritas
+
+REQ-011/013/014/015 → SPEC-006 / temas e Roboto Mono no plano MVP → #83 e cenas #82 → AC-06-01 a 05 → TC-06 em `tests/client.test.tsx`, `e2e/onboarding.spec.ts` e `e2e/scenes.spec.ts`. A última linha é sugerida para usuários existentes. As referências anteriores de restauração direta da última linha foram substituídas por esta jornada.

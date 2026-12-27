@@ -18,6 +18,10 @@ Paleta clara aprovada pelo responsável em 27/12/2026, DEC-018 / issue #57. Aç�
 
 Foco com contorno azul de 3 px e afastamento de 5 px. Resumo e linha do ponto próximo recebem borda azul e rótulo textual. Falhas de busca, localização e previsão usam vermelho e mensagem de recuperação. Estados desabilitados usam texto secundário sobre fundo claro. Contraste deve cumprir WCAG AA nos estados padrão, selecionado e de falha.
 
-Fonte Atkinson Hyperlegible Next, com fallback sans-serif de sistema; preferir fonte hospedada localmente se licenciada. Tamanhos iniciais em rem equivalentes a 48 px (minutos), 32 (código), 24 (título), 22 (sugestão), 18 (endereço/ação), 16 (secundário). Entrelinhas 1,5 para texto corrido. Espaçamento base 8 px; margens 16 px no mobile e 24 px desktop. Controles de pelo menos 48 × 48 CSS px. Sem sombras ou animações decorativas.
+Fonte Roboto Mono, distribuída com o aplicativo, com fallback monoespaçado. Na configuração, oferecer Padrão, Grande e Extra grande. Tamanhos iniciais em rem equivalentes a 48 px (minutos), 32 (código), 24 (título), 22 (sugestão), 18 (endereço/ação), 16 (secundário). Entrelinhas 1,5 para texto corrido. Espaçamento base 8 px; margens 16 px no mobile e 24 px desktop. Controles de pelo menos 48 × 48 CSS px. As cenas de primeira configuração seguem a #82 e respeitam movimento reduzido.
 
 Mobile: código e destino, resumo do ponto mais próximo do sentido (rótulo de cobertura monitorada no fallback), minutos, endereço/distância, horário, atualização e demais paradas. DEC-019 / #58 adota coluna única em mobile e desktop, com largura máxima de 44rem. Código e sentido compactos, ponto próximo e próxima chegada no topo; detalhes de localização expansíveis e demais pontos abaixo por rolagem. O DOM mantém a ordem lógica. Texto longo quebra linha sem truncamento de informação essencial. Lista de paradas simples, trajetória vertical apenas se ordenada. Ações com rótulo explícito, foco em alto contraste, indicador de estado textual. Consulte [revisão](design-review.md) e [acessibilidade](accessibility.md).
+
+## Temas do MVP
+
+Cobalto (padrão) usa fundo #F5F7FC, texto #17243A e ação #234BBB. Jardim usa #F3F8F4, #192D25 e #20654C. Ameixa usa #FAF6FA, #332237 e #774168. A pessoa pode alterar o tema e o tamanho depois.

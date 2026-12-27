@@ -2,6 +2,12 @@
 
 O [plano aprovado](plan.md) utiliza GitHub Issues e milestones. Complexidade relativa, sem compromisso de prazo. Este roadmap preserva a linha de base das 42 issues de desenvolvimento. O processo de gestão de novas etapas, decisões e conclusão está na seção 5 do plano.
 
+## Próximas entregas do MVP
+
+- [#82](https://github.com/hidekimaesaka/spbus/issues/82) e [#83](https://github.com/hidekimaesaka/spbus/issues/83): primeira configuração, identidade visual e favoritas.
+- [#49](https://github.com/hidekimaesaka/spbus/issues/49): distribuição por teste interno e publicação na Google Play.
+- As avaliações amplas de [#39](https://github.com/hidekimaesaka/spbus/issues/39) e [#42](https://github.com/hidekimaesaka/spbus/issues/42) foram adiadas, mantendo-se abertas.
+
 ## M1 — Project Foundation
 
 Estrutura, contratos e CI.

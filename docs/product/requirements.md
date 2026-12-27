@@ -12,7 +12,7 @@
 | REQ-008 | Distância aproximada em linha reta | SPEC-004 |
 | REQ-009 | Atualização automática | SPEC-005 |
 | REQ-010 | Indicar atualização | SPEC-005 |
-| REQ-011 | Restaurar última linha | SPEC-006 |
+| REQ-011 | Configuração inicial e linhas favoritas persistidas no aparelho | SPEC-006 |
 | REQ-012 | Permissão contextual de localização | SPEC-004 |
 | REQ-013 | Tratar erros, ausência e indisponibilidade | SPEC-001 a SPEC-006 |
 | REQ-014 | Responsividade mobile e desktop | Design system |
