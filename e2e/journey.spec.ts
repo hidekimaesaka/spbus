@@ -362,7 +362,10 @@ test('TC-05-06/07/08: estimativa no ponto próximo, falha, expiração e priorid
   empty = true;
   await page.getByRole('button', { name: 'Atualizar previsões' }).click();
   await expect(nearest).toContainText('Estimativa calculada');
-  await page.clock.fastForward(300_000);
+  await page.clock.fastForward(91_000);
+  await expect(nearest).toContainText('Previsão desatualizada');
+  await expect(nearest.locator('.minutes')).toHaveCount(0);
+  await page.clock.fastForward(209_000);
   await expect(nearest).toContainText('Sem previsão no momento');
   official = true;
   empty = false;

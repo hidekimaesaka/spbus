@@ -90,7 +90,7 @@ describe('TC-05 — atualização e recuperação', () => {
     expect(fetchMock.mock.calls.filter(([url]) => url.endsWith('/predictions'))).toHaveLength(3);
     expect(screen.getByText('6 min')).toBeTruthy();
   });
-  it('sinaliza previsão antiga após 90s e suspende contagem aos cinco minutos', async () => {
+  it('sinaliza previsão antiga e suspende contagem após 90s', async () => {
     vi.useFakeTimers();
     const time = Date.parse('2026-12-19T05:00:00Z');
     vi.setSystemTime(time);
@@ -106,10 +106,12 @@ describe('TC-05 — atualização e recuperação', () => {
       await vi.advanceTimersByTimeAsync(90_000);
     });
     expect(screen.getByText(/Dados desatualizados. Última atualização/)).toBeTruthy();
+    expect(screen.getByText('Previsão desatualizada')).toBeTruthy();
+    expect(screen.queryByText(/^\d+ min$/)).toBeNull();
     await act(async () => {
       await vi.advanceTimersByTimeAsync(210_000);
     });
-    expect(screen.getByText('Previsão antiga')).toBeTruthy();
+    expect(screen.getByText('Previsão desatualizada')).toBeTruthy();
     expect(screen.queryByText(/^\d+ min$/)).toBeNull();
   });
   it('solicita localização somente após ação e destaca mesmo sem ETA', async () => {

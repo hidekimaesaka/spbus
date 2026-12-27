@@ -100,3 +100,7 @@ REQ-004/006/007/009/010/013/014/015 → [SPEC-007](specs/vehicle-tracking.md) / 
 ## Revisão do ETA Engine — DEC-020
 
 REQ-004/006/007/009/010/013/014/015 → SPEC-007 / ADR-0007 proposto → TRK-001 a TRK-006 / #62–#67 → AC/TC-07-01 a 06 planejados. A prioridade de TRK-001 inclui arquivo de observações, manifesto, recuperação e replay mínimo. TRK-002/003 tratam eixo linear, matching/EWMA e passagens; TRK-004 motor compartilhado e proveniência; TRK-005 históricos/trânsito; TRK-006 avaliação científica e promoção. O runtime atual continua documentado em SPEC-005 / DEC-019.
+
+## Melhoria imediata da experiência de previsões
+
+REQ-006/007/010 → [SPEC-005](specs/arrival-predictions.md) / DES-001/002 → [#75](https://github.com/hidekimaesaka/spbus/issues/75) → AC-MVP-01 / AC-05-04 → TC-MVP-01 (`tests/client.test.tsx`, `tests/refresh.test.tsx`, `e2e/journey.spec.ts`). A interface não promete contagem regressiva baseada em dados desatualizados; não depende da ativação do ETA Engine.
