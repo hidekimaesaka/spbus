@@ -42,7 +42,7 @@ export function LineSearch({ onSelect }: Props) {
           '--suggestion-height',
           `${Math.max(48, Math.floor((viewport?.height ?? window.innerHeight) * 0.45))}px`,
         );
-        list.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+        list.scrollIntoView?.({ block: 'nearest', behavior: 'instant' });
       });
     };
     update();
