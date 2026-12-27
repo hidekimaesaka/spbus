@@ -16,7 +16,7 @@ Sem movimentar foco/scroll; sem anúncio repetido de temporizador; erro e envelh
 Selecionar → consultar previsões da linha → associar por parada → mostrar menor ETA válida → atualizar automaticamente.
 
 ## Fluxos alternativos
-Sem veículos/ETA válido: Sem previsão no momento. Falha: preservar dado conhecido e informar última atualização; após 5 min suspender contagem e manter horário rotulado como antigo. Ocultar aba suspende polling; retornar verifica frescor.
+Sem veículos/ETA válido: Sem previsão no momento. Falha: preservar dado conhecido e informar última atualização; após 90 s da referência ou quando a resposta for marcada como stale, suspender contagem e manter horário rotulado como desatualizado. Ocultar aba suspende polling; retornar verifica frescor.
 
 ## Casos extremos
 Virada de dia, relógio inválido, resposta idêntica, horário passado, lista vazia, recarga concorrente, troca de linha, falha de rede.
@@ -28,7 +28,7 @@ Virada de dia, relógio inválido, resposta idêntica, horário passado, lista v
 | AC-05-01 | ETA válido em seis minutos | exibir | 6 min dominante e HH:mm secundário |
 | AC-05-02 | parada sem previsão | renderizar | Sem previsão no momento |
 | AC-05-03 | aba visível e intervalo vencido | polling | atualizar sem perder foco/scroll |
-| AC-05-04 | dados com mais de 90 s ou 5 min | renderizar | marcar antigos; após 5 min suspender contagem |
+| AC-05-04 | dados com mais de 90 s ou resposta stale | renderizar | marcar antigos e suspender contagem até receber dados frescos |
 | AC-05-05 | previsão às 00:03 com referência 23:59 | normalizar | ETA de quatro minutos sem atraso de 24h |
 
 ## Dependências

@@ -17,21 +17,23 @@ export function ArrivalDisplay({
   now,
   predictions,
   failed = false,
+  stale = false,
 }: {
   stop: RouteStop;
   now: number;
   predictions: PredictionsResponse | null;
   failed?: boolean;
+  stale?: boolean;
 }) {
   const arrival = nextArrival(stop.arrivals, now);
   const generated = Date.parse(arrival?.referenceAt ?? predictions?.generatedAt ?? '');
   const missing = failed && !predictions ? 'Previsão indisponível' : 'Sem previsão no momento';
   if (!Number.isFinite(generated)) return <span className="secondary">{missing}</span>;
-  if (now - generated >= 300_000) {
+  if (stale || now - generated >= 90_000) {
     const arrival = stop.arrivals[0];
     return arrival ? (
       <div className="arrival">
-        <span className="secondary">Previsão antiga</span>
+        <span className="secondary">Previsão desatualizada</span>
         <span className="absolute-time">{displayClock(arrival.arrivalAt)}</span>
       </div>
     ) : (
@@ -94,6 +96,7 @@ export function Results({ line, onBack, onRemoved, locationAccess }: Props) {
       now={now}
       predictions={data.predictions}
       failed={data.predictionsFailed}
+      stale={data.predictions?.stale}
     />
   );
 

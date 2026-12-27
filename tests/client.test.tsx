@@ -4,8 +4,11 @@ import { render, screen, fireEvent, waitFor, cleanup } from '@testing-library/re
 import { userEvent } from '@testing-library/user-event';
 import { LineSearch } from '../src/client/LineSearch.js';
 import App from '../src/client/App.js';
+import { ArrivalDisplay } from '../src/client/Results.js';
 import { LAST_LINE_KEY, restoreLine, saveLine } from '../src/client/persistence.js';
 import type { Line } from '../src/shared/contracts.js';
+import type { RouteStop } from '../src/client/route.js';
+import { displayClock } from '../src/shared/time.js';
 
 const line: Line = {
   id: '623',
@@ -20,6 +23,38 @@ afterEach(() => {
   localStorage.clear();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
+});
+
+describe('TC-MVP-01 — frescor da previsão no acompanhamento', () => {
+  const at = Date.parse('2026-12-27T12:00:00Z');
+  const stop: RouteStop = {
+    id: '1',
+    name: 'Parada Alfa',
+    address: null,
+    latitude: null,
+    longitude: null,
+    arrivals: [{ vehicleId: '1', arrivalAt: new Date(at + 360_000).toISOString() }],
+  };
+  const predictions = {
+    generatedAt: new Date(at).toISOString(),
+    fetchedAt: new Date(at).toISOString(),
+    stale: false,
+    predictions: [],
+  };
+  it('mostra minutos somente enquanto a referência é fresca', () => {
+    const view = render(<ArrivalDisplay stop={stop} now={at + 89_000} predictions={predictions} />);
+    expect(screen.getByText('5 min')).toBeTruthy();
+    view.rerender(<ArrivalDisplay stop={stop} now={at + 90_000} predictions={predictions} />);
+    expect(screen.getByText('Previsão desatualizada')).toBeTruthy();
+    expect(screen.queryByText('5 min')).toBeNull();
+    expect(screen.getByText(displayClock(stop.arrivals[0]!.arrivalAt))).toBeTruthy();
+  });
+  it('respeita stale e retoma a contagem quando chega referência fresca', () => {
+    const view = render(<ArrivalDisplay stop={stop} now={at} predictions={predictions} stale />);
+    expect(screen.getByText('Previsão desatualizada')).toBeTruthy();
+    view.rerender(<ArrivalDisplay stop={stop} now={at} predictions={predictions} />);
+    expect(screen.getByText('6 min')).toBeTruthy();
+  });
 });
 
 describe('TC-02 / TC-06 — jornada e seleção', () => {
