@@ -89,6 +89,8 @@ Dados de origem operacionais devem ser selecionados por lista permitida. Token, 
 
 Retenção e limites de bytes são parâmetros a aprovar na etapa 001 após medir uma amostra curta. A proposta é conservar origem tempo suficiente para replay e reconstrução, derivados como dados reconstruíveis e agregados por mais tempo quando úteis. Documentar o intervalo real de retenção de cada conjunto. Ao faltar espaço, sinalizar a falha e a lacuna de coleta. Exportação e confirmação de cópia precedem remoção dos dados que devem ser conservados.
 
+Para a amostra 33391, a escolha de custo da ADR-0007 define 30 dias no primário e 37 dias na exportação. A exportação diária ocorre após a janela de coleta, copia lotes e artefatos referenciados para outro contêiner da mesma conta e confirma hashes antes da poda. Snapshots e ZIPs de origem permanecem preservados. O ZIP GTFS cujo SHA-256 está em `data/sptrans-stops.json` precisa ser disponibilizado em `gtfs/<sha256>.zip` no contêiner primário ou fornecido por `SPBUS_GTFS_ARCHIVE_PATH`; o coletor falha fechado se faltar. `SPBUS_HISTORY_ENABLED` inicia desligado e somente `true` permite coleta. A primeira ativação depende de testes de recuperação, restart/redeploy e custo real, registrados na #62.
+
 Dimensionar por `bytes/dia = observações/dia × bytes médios por observação + previsões + manifestos`, separando arquivo comprimido e volume aberto. Dimensionar chamadas por `requisições/min = 60 × sentidos × operações por ciclo / intervalo em segundos`, reservando orçamento para autenticação, consultas e retentativas. Medir a amostra antes de extrapolar para toda a cidade.
 
 ## Persistência e disponibilidade do piloto

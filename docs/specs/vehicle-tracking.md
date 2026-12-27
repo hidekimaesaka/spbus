@@ -14,6 +14,8 @@ O cadastro estático inclui geometria e vínculos de percurso em snapshot versio
 
 A primeira etapa preserva observações operacionais selecionadas, ETAs oficiais e manifestos para replay, com versão de schema/normalizador/GTFS e instantes de captura e recebimento. Derivados e previsões emitidas referenciam essa origem. Host, retenção, caminho persistente e eventual custo devem ser aprovados antes de habilitar coleta. Histórico operacional derivado deve usar estatísticas agregadas por trecho/faixa horária, com quantidade de amostras, dispersão e idade. A tecnologia de armazenamento, retenção, custo e limiares de ativação serão decididos em ADR antes de provisionar recursos. Excluir amostras antigas, desvios, garagem e correspondências ambíguas. Calibração exige comparação com dados separados e chegadas observadas.
 
+Para o piloto de TRK-001, a decisão registrada na [ADR-0007](../architecture/adr/0007-eta-engine-and-observation-history.md) fixa 30 dias no contêiner primário e 37 dias totais na exportação diária, com sete dias de recuperação após a exclusão primária. O coletor permanece desligado até a validação do artefato GTFS de origem, custo real e ensaios operacionais.
+
 ## Critérios e etapas
 
 | ID | Critério de saída | Etapa / teste |

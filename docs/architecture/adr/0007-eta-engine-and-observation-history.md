@@ -28,6 +28,10 @@ Validar por replay em ordem de disponibilidade e blocos temporais de teste. Usar
 
 ## Consequências e decisões abertas
 
+Em 27/12/2026, o responsável aprovou a amostra do sentido 175T → Metrô Santana (`codigoLinha=33391`), a cada 60 s entre 05:00 e 00:00 (America/Sao_Paulo), Azure Functions com Blob Hot LRS para preparação e alerta de US$5/mês, com revisão antes de US$10. A coleta fica desligada até testes. O primário conserva 30 dias e a exportação diária vai para outro contêiner da mesma conta. Ao pedir a opção mais econômica para a cópia, o responsável delegou a escolha do prazo; adotamos 37 dias totais de retenção da exportação, dando sete dias de recuperação após a exclusão primária. Snapshots e ZIPs GTFS referenciados ficam preservados. A cópia na mesma conta não protege contra perda da conta inteira.
+
+Antes da ativação, confirmar o artefato ZIP GTFS de origem no contêiner, custo real na assinatura Azure for Students, testes de exportação/restauração e de reinício, e provisionamento desabilitado. A política de 37 dias pode ser revista após medir o volume real. O orçamento do piloto prevê até 1.140 ciclos e 2.280 consultas de dados por dia, além de autenticação e retentativas.
+
 F1 sem Always On e pacote de aplicação para leitura exigem escolha de runtime e volume antes de prometer coleta contínua. História parcial pode ser útil com lacunas registradas e cobertura medida. Token/cookies e coordenadas dos usuários permanecem fora da persistência operacional. Custos, retenção, host, disponibilidade e limiares de promoção dependem de aprovação do responsável.
 
 Detalhes, evidências do código, envelopes, hipóteses matemáticas, falhas e gates no [plano do motor](../eta-engine.md). Regras de aceitação planejadas em [SPEC-007](../../specs/vehicle-tracking.md). As decisões existentes ADR-0001/0003/0005/0006 e DEC-019 continuam orientando o piloto durante a evolução.
