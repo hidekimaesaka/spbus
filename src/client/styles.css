@@ -631,3 +631,18 @@ button[aria-disabled='true'] {
 .gps-status .tracking-gps {
   margin-left: 0;
 }
+
+.privacy-link {
+  color: var(--action);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  text-align: center;
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+}
+.privacy-link:focus-visible {
+  outline: 3px solid var(--action);
+  outline-offset: 4px;
+}

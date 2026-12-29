@@ -265,3 +265,18 @@ describe('TC-06 — configuração e favoritas', () => {
     expect(screen.getByText('Adicione as linhas que você usa com mais frequência.')).toBeTruthy();
   });
 });
+
+describe('Política de privacidade — publicação #49', () => {
+  it('oferece acesso à política no primeiro uso e depois da configuração', () => {
+    const view = render(<App />);
+    expect(screen.getByRole('link', { name: 'Política de privacidade' }).getAttribute('href')).toBe(
+      '/privacidade.html',
+    );
+    view.unmount();
+    localStorage.setItem('spbus:profile', JSON.stringify({ step: 'done' }));
+    render(<App />);
+    expect(screen.getByRole('link', { name: 'Política de privacidade' }).getAttribute('href')).toBe(
+      '/privacidade.html',
+    );
+  });
+});
