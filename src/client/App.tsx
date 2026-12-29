@@ -18,6 +18,14 @@ interface Profile {
   step: Step;
 }
 const key = 'spbus:profile';
+
+function PrivacyLink() {
+  return (
+    <a className="privacy-link" href="/privacidade.html">
+      Política de privacidade
+    </a>
+  );
+}
 function loadProfile(): Profile {
   const defaults: Profile = {
     name: '',
@@ -169,6 +177,7 @@ export default function App() {
         <button className="primary" onClick={() => update({ step: 'appearance' })}>
           Continuar
         </button>
+        <PrivacyLink />
       </main>
     );
   if (profile.step === 'appearance' || settings)
@@ -211,6 +220,7 @@ export default function App() {
         >
           Continuar
         </button>
+        <PrivacyLink />
       </main>
     );
   if (profile.step === 'finish')
@@ -303,6 +313,7 @@ export default function App() {
           Finalizar configuração
         </button>
       ) : null}
+      <PrivacyLink />
     </main>
   );
 }

@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
+import { resolve } from 'node:path';
 import { buildApp } from '../src/server/app.js';
 import { SptransClient } from '../src/server/sptrans.js';
 import { Cache } from '../src/server/cache.js';
@@ -243,5 +244,22 @@ describe('GPS na previsão oficial', () => {
     expect(arrival('2026-12-27T11:59:30Z', -23.5).tracking?.gpsAssociation).toBe(true);
     expect(arrival('2026-12-27T11:58:00Z', -23.5).tracking).toBeUndefined();
     expect(arrival('2026-12-27T11:59:30Z', null).tracking).toBeUndefined();
+  });
+});
+
+describe('Política de privacidade — publicação #49', () => {
+  it('serve a política pública em HTML e seu CSS sem chamar a SPTrans', async () => {
+    const get = vi.fn(async () => []);
+    const app = await buildApp({ client: { get }, staticRoot: resolve('public') });
+    try {
+      const policy = await app.inject('/privacidade.html');
+      expect(policy.statusCode).toBe(200);
+      expect(policy.headers['content-type']).toContain('text/html');
+      expect(policy.body).toContain('Política de privacidade do SPBus');
+      expect((await app.inject('/privacidade.css')).statusCode).toBe(200);
+      expect(get).not.toHaveBeenCalled();
+    } finally {
+      await app.close();
+    }
   });
 });

@@ -1,0 +1,32 @@
+:root {
+  font-family: system-ui, sans-serif;
+  color: #17243a;
+  background: #f5f7fc;
+  line-height: 1.65;
+  font-size: 112.5%;
+}
+body {
+  margin: 0;
+}
+main {
+  box-sizing: border-box;
+  max-width: 46rem;
+  margin-inline: auto;
+  padding: 1.5rem 1.25rem 3rem;
+  overflow-wrap: anywhere;
+}
+h1, h2 {
+  line-height: 1.25;
+}
+a {
+  color: #234bbb;
+}
+a:focus-visible {
+  outline: 3px solid #234bbb;
+  outline-offset: 4px;
+}
+.back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+}
