@@ -20,7 +20,9 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@azure/cosmos": "^4.10.4",
     "@azure/functions": "^4.17.1",
+    "@azure/identity": "^4.14.1",
     "@azure/storage-blob": "^12.34.0",
     "@fastify/static": "^11.0.0",
     "@fontsource/atkinson-hyperlegible-next": "^5.3.1",

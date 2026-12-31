@@ -2,10 +2,19 @@ import Fastify, { LogController } from 'fastify';
 import fastifyStatic from '@fastify/static';
 import { resolve } from 'node:path';
 import { existsSync } from 'node:fs';
-import type { LinesResponse, StopsResponse, PredictionsResponse } from '../shared/contracts.js';
-import { normalizeQuery, validQuery } from '../shared/contracts.js';
+import type {
+  LinesResponse,
+  PredictionFeedbackRecord,
+  StopsResponse,
+  PredictionsResponse,
+} from '../shared/contracts.js';
+import { isPredictionFeedbackSubmission, normalizeQuery, validQuery } from '../shared/contracts.js';
 import { SptransClient } from './sptrans.js';
 import { ApiError, limited } from './errors.js';
+import {
+  feedbackStoreFromEnvironment,
+  type PredictionFeedbackStore,
+} from './prediction-feedback.js';
 import { Cache } from './cache.js';
 import { normalizeLines, normalizeStops, normalizePredictions } from './normalization.js';
 import { loadStopCatalog, type StopCatalog } from './stop-catalog.js';
@@ -17,6 +26,8 @@ interface AppOptions {
   limitPerMinute?: number;
   logger?: boolean;
   stopCatalog?: StopCatalog;
+  feedbackStore?: PredictionFeedbackStore;
+  feedbackLimitPerMinute?: number;
 }
 
 export async function buildApp(options: AppOptions = {}) {
@@ -64,6 +75,7 @@ export async function buildApp(options: AppOptions = {}) {
   const linesCache = cache<LinesResponse>('lines', 600_000);
   const stopsCache = cache<StopsResponse>('stops', 86_400_000);
   const predictionsCache = cache<PredictionsResponse>('predictions', 20_000);
+  const feedbackStore = options.feedbackStore ?? feedbackStoreFromEnvironment();
   async function upstream(path: string, params: Record<string, string>) {
     const started = Date.now();
     try {
@@ -84,12 +96,31 @@ export async function buildApp(options: AppOptions = {}) {
   }
   const ipRequests = new Map<string, { start: number; count: number }>();
   const limit = options.limitPerMinute ?? Number(process.env.API_LIMIT_PER_MINUTE ?? 60);
+  const feedbackRequests = new Map<string, { start: number; count: number }>();
+  const feedbackLimit = options.feedbackLimitPerMinute ?? 5;
+
+  function limitFeedback(ip: string) {
+    const now = Date.now();
+    for (const [key, window] of feedbackRequests)
+      if (now - window.start >= 60_000) feedbackRequests.delete(key);
+    const existing = feedbackRequests.get(ip);
+    if (!existing && feedbackRequests.size >= 10_000) throw limited();
+    const window = existing ?? { start: now, count: 0 };
+    if (window.count >= feedbackLimit) throw limited();
+    window.count++;
+    feedbackRequests.set(ip, window);
+  }
 
   app.setErrorHandler((error, _request, reply) => {
     const known =
       error instanceof ApiError
         ? error
-        : new ApiError(500, 'INTERNAL_ERROR', 'Não foi possível concluir a consulta.');
+        : typeof error === 'object' &&
+            error !== null &&
+            'code' in error &&
+            error.code === 'FST_ERR_CTP_BODY_TOO_LARGE'
+          ? new ApiError(413, 'PAYLOAD_TOO_LARGE', 'Resposta de feedback muito grande.')
+          : new ApiError(500, 'INTERNAL_ERROR', 'Não foi possível concluir a consulta.');
     app.log.warn({ code: known.code, status: known.status }, 'request_error');
     if (known.status === 429) reply.header('Retry-After', '60');
     return reply.status(known.status).send({ error: { code: known.code, message: known.message } });
@@ -173,6 +204,32 @@ export async function buildApp(options: AppOptions = {}) {
           },
           (previous) => ({ ...previous, stale: true }),
         );
+      });
+      api.post<{ Body: unknown }>('/feedback', { bodyLimit: 4096 }, async (request, reply) => {
+        if (!isPredictionFeedbackSubmission(request.body))
+          throw new ApiError(400, 'INVALID_FEEDBACK', 'Resposta de feedback inválida.');
+        if (!feedbackStore)
+          throw new ApiError(
+            503,
+            'FEEDBACK_UNAVAILABLE',
+            'O envio de feedback está temporariamente indisponível.',
+          );
+        limitFeedback(request.ip);
+        const record: PredictionFeedbackRecord = {
+          ...request.body,
+          respondedAt: new Date().toISOString(),
+        };
+        try {
+          const result = await feedbackStore.create(record);
+          return reply.code(result === 'created' ? 201 : 200).send({ accepted: true });
+        } catch {
+          app.log.warn({ route: '/feedback', code: 'FEEDBACK_STORAGE_ERROR' }, 'feedback_error');
+          throw new ApiError(
+            503,
+            'FEEDBACK_UNAVAILABLE',
+            'Não foi possível registrar agora. Tente novamente.',
+          );
+        }
       });
       api.setNotFoundHandler((_request, reply) =>
         reply

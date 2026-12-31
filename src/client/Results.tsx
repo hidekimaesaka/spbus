@@ -6,6 +6,7 @@ import { formatDistance, nearestStop, type useLocationAccess } from './location.
 import { useRouteData } from './useRouteData.js';
 import { scheduleForStop } from './schedule.js';
 import { TransitIcon } from './TransitIcon.js';
+import { PredictionFeedback } from './PredictionFeedback.js';
 
 interface Props {
   line: Line;
@@ -105,6 +106,11 @@ function ScheduledDisplay({
 
 export function Results({ line, onBack, onRemoved, locationAccess }: Props) {
   const { data, now, loading, retrying, retry } = useRouteData(line, onRemoved);
+  const feedbackCandidate =
+    data.feedbackCandidate?.lineId === line.id &&
+    data.feedbackCandidate.direction === line.direction
+      ? data.feedbackCandidate
+      : null;
   const { location, status: locationState, findLocation } = locationAccess;
   const title = useRef<HTMLHeadingElement>(null);
   const locationSummary = useRef<HTMLElement>(null);
@@ -280,6 +286,9 @@ export function Results({ line, onBack, onRemoved, locationAccess }: Props) {
                   )}
                 </div>
                 {display(stop)}
+                {feedbackCandidate?.stopId === stop.id && (
+                  <PredictionFeedback context={feedbackCandidate} now={now} />
+                )}
               </li>
             ))}
           </ul>
