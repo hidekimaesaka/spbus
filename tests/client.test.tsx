@@ -8,6 +8,7 @@ import { ArrivalDisplay } from '../src/client/Results.js';
 import { LAST_LINE_KEY, restoreLine, saveLine } from '../src/client/persistence.js';
 import type { Line } from '../src/shared/contracts.js';
 import type { RouteStop } from '../src/client/route.js';
+import { estimateArrivals } from '../src/client/route.js';
 import { displayClock } from '../src/shared/time.js';
 
 const line: Line = {
@@ -96,7 +97,29 @@ describe('TC-MVP-01 — frescor da previsão no acompanhamento', () => {
       />,
     );
     expect(screen.getByText('6 min')).toBeTruthy();
+    expect(screen.getByText('Previsão SPTrans')).toBeTruthy();
     expect(screen.queryByText(displayClock(scheduled))).toBeNull();
+  });
+  it('sem perfil GTFS não mostra fallback fixo e usa programação ou ausência', () => {
+    const target = { ...stop, id: '2', arrivals: [] };
+    const reference = {
+      ...predictions,
+      predictions: [
+        { stopId: '1', name: stop.name, latitude: null, longitude: null, arrivals: stop.arrivals },
+      ],
+    };
+    const result = estimateArrivals([target], ['1', '2'], reference, at);
+    const view = render(<ArrivalDisplay stop={result[0]!} now={at} predictions={reference} />);
+    expect(screen.getByText('Sem previsão no momento')).toBeTruthy();
+    view.rerender(
+      <ArrivalDisplay
+        stop={result[0]!}
+        now={at}
+        predictions={reference}
+        scheduledArrival={new Date(at + 720_000).toISOString()}
+      />,
+    );
+    expect(screen.getByText('Horário da programação')).toBeTruthy();
   });
   it('respeita stale e retoma a contagem quando chega referência fresca', () => {
     const view = render(<ArrivalDisplay stop={stop} now={at} predictions={predictions} stale />);

@@ -2,6 +2,15 @@
 
 Status proposto para revisão em 27/12/2026. Diretrizes DEC-020 recebidas do responsável, com implementação futura nas issues #62–#67.
 
+**Atualização #91:** o texto seguinte preserva a proposta e o ensaio históricos.
+#62–#67 foram encerradas por consolidação na #80, não por conclusão integral.
+Coletor, arquivo, geometria, matching/EWMA e replay existem, mas não alimentam
+ETAs GPS publicadas. O responsável aprovou retirar o fallback fixo da escolha
+publicada quando faltar GTFS válido e aprovou os rótulos de SPEC-005; a entrega
+incremental da #91 aplica a mudança. O fixo segue como comparador histórico.
+Modo de observação não autoriza ativar coleta, ampliar armazenamento, contratar
+serviços ou promover previsões; os gates operacionais e de avaliação permanecem.
+
 ## Contexto
 
 A base DEC-019 estima horários no navegador a partir de uma ETA oficial recente e tempos GTFS/fixos. O backend tem cliente SPTrans, cache e limites reutilizáveis. A ausência de observações persistidas e de versões reproduzíveis limita calibração e comparação. A prioridade recebida é acumular histórico confiável antes de depender de modelos sofisticados.

@@ -73,12 +73,9 @@ export function ArrivalDisplay({
           <span>Rastreada por GPS</span>
         </span>
       ) : null}
-      {arrival.estimated && (
-        <span className="secondary">
-          Estimativa calculada
-          {arrival.estimateMethod === 'fixed' ? ' · 1 min por parada' : ' · tempo programado'}
-        </span>
-      )}
+      <span className="secondary">
+        {arrival.estimated ? 'Estimativa por percurso · tempo programado' : 'Previsão SPTrans'}
+      </span>
     </div>
   );
 }
@@ -96,7 +93,7 @@ function ScheduledDisplay({
   return remaining ? (
     <div className="arrival scheduled-arrival">
       <strong className="minutes">{displayClock(arrival)}</strong>
-      <span className="absolute-time">Previsão programada</span>
+      <span className="absolute-time">Horário da programação</span>
       <span className="secondary">
         Horário aproximado da programação · sem confirmação em tempo real
       </span>

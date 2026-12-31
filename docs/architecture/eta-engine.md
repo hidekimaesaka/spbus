@@ -2,6 +2,24 @@
 
 Proposta para revisão em 27/12/2026, baseada no código `3621589`, nas diretrizes do responsável e nas etapas TRK-001 a TRK-006. Esta entrega analisa e planeja a evolução. As etapas de implementação permanecem abertas.
 
+## Atualização V2 — issue #91
+
+A tabela e o roadmap abaixo são a análise histórica daquele commit, não o
+inventário atual. #62–#67 foram fechadas por consolidação em #80. O repositório
+já possui geometria GTFS versionada, coletor separado e desligado por padrão,
+arquivo de observações, matching, estado por veículo, EWMA, passagens inferidas
+e replay; essas peças ainda não alimentam a rota de previsões do aplicativo.
+O ensaio curto documentado não é histórico calibrado nem garantia de coleta
+contínua. O cache do Fastify não é presumidamente compartilhado com Functions.
+
+O responsável aprovou na #91 retirar da escolha publicada o fallback fixo de
+60 s/trecho quando faltar perfil GTFS válido, além dos rótulos de SPEC-005.
+A entrega incremental da #91 aplica a mudança; o fixo permanece como
+baseline histórico para comparação. A ordem pretendida é oficial válida,
+consulta direta somente se validada e limitada, interpolação oficial inequívoca,
+GTFS/programação ou ausência. GPS é candidato em observação, nunca previsão
+visível antes do gate. Não ativar nem ampliar coleta por esta decisão.
+
 ## Resultado da análise
 
 O monólito React/Vite + Fastify/TypeScript comporta a evolução incremental. O cliente SPTrans, a sessão, os limites, o cache e a base GTFS são reutilizáveis. A prioridade imediata é preservar observações e sua proveniência para que os algoritmos futuros possam ser comparados nos mesmos dados.

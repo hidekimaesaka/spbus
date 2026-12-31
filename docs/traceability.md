@@ -97,6 +97,13 @@ REQ-004/006/007/009/010/013/014/015 → SPEC-003/004/005 / DES-001/002 / DEC-019
 
 REQ-004/006/007/009/010/013/014/015 → [SPEC-007](specs/vehicle-tracking.md) / DES-001/002 → TRK-001 a TRK-006 / #62 a #67 → AC-07-01 a AC-07-06 → TC-07-01 a TC-07-06 planejados. Base implementada em #58 / DEC-019. As dependências nativas e critérios das issues orientam a execução.
 
+Atualização: #62–#67 foram encerradas por consolidação na #80. A
+[#91](https://github.com/hidekimaesaka/spbus/issues/91) acompanha a V2:
+REQ-006/009/010/013 → SPEC-005/007 / ADR-0007 / DES-001/002 →
+AC/TC-05-06–08 e AC/TC-07-04/06. A revisão de fallback e rótulos foi aprovada;
+implementação, avaliação e promoção são estados distintos. A linha de base
+reproduzível está em [eta-v2-baseline](testing/eta-v2-baseline.md).
+
 ## Revisão do ETA Engine — DEC-020
 
 REQ-004/006/007/009/010/013/014/015 → SPEC-007 / ADR-0007 proposto → TRK-001 a TRK-006 / #62–#67 → AC/TC-07-01 a 06 planejados. A prioridade de TRK-001 inclui arquivo de observações, manifesto, recuperação e replay mínimo. TRK-002/003 tratam eixo linear, matching/EWMA e passagens; TRK-004 motor compartilhado e proveniência; TRK-005 históricos/trânsito; TRK-006 avaliação científica e promoção. O runtime atual continua documentado em SPEC-005 / DEC-019.
