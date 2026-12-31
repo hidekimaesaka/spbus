@@ -2,6 +2,15 @@
 
 Status proposto para revisão em 27/12/2026 após diretrizes DEC-020. O detalhamento de arquitetura e os parâmetros aguardam revisão. A execução das etapas permanece nas issues numeradas existentes.
 
+**Atualização #91:** #62–#67 foram encerradas por consolidação em #80, não por
+conclusão integral dos critérios abaixo. A evolução V2 é acompanhada na #91.
+Geometria, coleta desligada por padrão, arquivo, matching, EWMA, passagens e
+replay já existem; não alimentam um motor GPS publicado na rota de previsões.
+AC/TC-07-04 requerem candidato apenas em observação com rejeições verificáveis;
+AC/TC-07-06 requerem avaliação pareada e gate antes de qualquer promoção.
+Limiar numérico deve ser definido com calibração antes de abrir o conjunto de
+teste. Chegadas observadas em campo e passagens inferidas permanecem separadas.
+
 ## Contexto e objetivo
 
 REQ-004/006/007/009/010/013/014/015. A base DEC-019 / #58 já combina ETA oficial, referência recente e tempos relativos GTFS, com último fallback de 60 s/trecho. A evolução usa posição oficial fresca do veículo, associação ao percurso do sentido e progresso observado para produzir ETAs onde a API por parada não fornece horários. A [pesquisa](../architecture/live-transit-research.md) reúne fontes Google/Moovit/SPTrans, limitações e ensaio preliminar.

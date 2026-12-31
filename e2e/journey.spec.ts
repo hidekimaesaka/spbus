@@ -357,7 +357,7 @@ test('TC-05-06/07/08: estimativa no ponto próximo, falha, expiração e priorid
   await page.getByRole('button', { name: 'Encontrar ponto mais próximo' }).click();
   const nearest = page.getByRole('region', { name: 'Ponto mais próximo' });
   await expect(nearest).toContainText('8 min');
-  await expect(nearest).toContainText('Estimativa calculada');
+  await expect(nearest).toContainText('Estimativa por percurso');
   await expect(nearest).toContainText('tempo programado');
   expect(await nearest.evaluate((el) => el.getBoundingClientRect().top)).toBeLessThan(
     await page
@@ -373,7 +373,7 @@ test('TC-05-06/07/08: estimativa no ponto próximo, falha, expiração e priorid
   ).toEqual([]);
   empty = true;
   await page.getByRole('button', { name: 'Atualizar previsões' }).click();
-  await expect(nearest).toContainText('Estimativa calculada');
+  await expect(nearest).toContainText('Estimativa por percurso');
   await page.clock.fastForward(91_000);
   await expect(nearest).toContainText('Previsão desatualizada');
   await expect(nearest.locator('.minutes')).toHaveCount(0);
@@ -382,7 +382,7 @@ test('TC-05-06/07/08: estimativa no ponto próximo, falha, expiração e priorid
   official = true;
   empty = false;
   await page.getByRole('button', { name: /Atualizar previsões|Tentar novamente/ }).click();
-  await expect(nearest).not.toContainText('Estimativa calculada');
+  await expect(nearest).not.toContainText('Estimativa por percurso');
   await expect(nearest).toContainText('5 min');
 });
 
@@ -426,7 +426,7 @@ test('MVP: programação GTFS e indicador de GPS na linha selecionada', async ({
   await expect(
     page.getByText('Horário aproximado da programação · sem confirmação em tempo real').first(),
   ).toBeVisible();
-  await expect(page.locator('.scheduled-arrival').first()).toContainText('Previsão programada');
+  await expect(page.locator('.scheduled-arrival').first()).toContainText('Horário da programação');
   live = true;
   await page.getByRole('button', { name: 'Atualizar previsões' }).click();
   await expect(page.getByText('Rastreada por GPS')).toBeVisible();

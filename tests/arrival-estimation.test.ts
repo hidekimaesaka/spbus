@@ -25,10 +25,10 @@ const reference: PredictionsResponse = {
   ],
 };
 
-describe('TC-05-06/07 — fallback fixo autorizado na #58', () => {
-  it('usa sequência real e um minuto por trecho, preservando ETA oficial', () => {
+describe('TC-05-06/07 — estimativa por perfil GTFS', () => {
+  it('usa sequência real e perfil GTFS, preservando ETA oficial', () => {
     const merged = mergeStops(stops, reference.predictions, ['3', '2', '1']);
-    const estimated = estimateArrivals(merged, ['3', '2', '1'], reference, now);
+    const estimated = estimateArrivals(merged, ['3', '2', '1'], reference, now, [0, 60, 120]);
     expect(estimated.map((stop) => stop.id)).toEqual(['3', '2', '1']);
     expect(estimated[0]?.arrivals[0]).toMatchObject({
       estimated: true,
@@ -41,37 +41,46 @@ describe('TC-05-06/07 — fallback fixo autorizado na #58', () => {
       referenceAt: reference.generatedAt,
     });
   });
-  it('prioriza tempos relativos GTFS e usa um minuto quando o perfil está ausente ou inválido', () => {
+  it('usa tempos GTFS e não publica fallback fixo para perfil ausente ou inválido', () => {
     const merged = mergeStops(stops, reference.predictions);
     const timed = estimateArrivals(merged, ['1', '2', '3'], reference, now, [0, 90, 300]);
     expect(timed[2]?.arrivals[0]).toMatchObject({
       estimateMethod: 'schedule',
       arrivalAt: new Date(now + 330_000).toISOString(),
     });
-    const fixed = estimateArrivals(merged, ['1', '2', '3'], reference, now, [0, 100, 90]);
-    expect(fixed[2]?.arrivals[0]).toMatchObject({
-      estimateMethod: 'fixed',
-      arrivalAt: new Date(now + 180_000).toISOString(),
-    });
+    expect(estimateArrivals(merged, ['1', '2', '3'], reference, now, [0, 100, 90])).toEqual(merged);
+    expect(estimateArrivals(merged, ['1', '2', '3'], reference, now)).toEqual(merged);
   });
   it('preserva referência durante falha e expira aos cinco minutos sem renovar sua idade', () => {
     const merged = mergeStops(stops, []);
     expect(
-      estimateArrivals(merged, ['1', '2', '3'], reference, now + 60_000)[0]?.arrivals[0]?.estimated,
+      estimateArrivals(merged, ['1', '2', '3'], reference, now + 60_000, [0, 60, 120])[0]
+        ?.arrivals[0]?.estimated,
     ).toBe(true);
-    expect(estimateArrivals(merged, ['1', '2', '3'], reference, now + 300_000)).toEqual(merged);
+    expect(
+      estimateArrivals(merged, ['1', '2', '3'], reference, now + 300_000, [0, 60, 120]),
+    ).toEqual(merged);
     expect(estimateArrivals(merged, ['1', '2', '3'], null, now)).toEqual(merged);
     expect(estimateArrivals(merged, undefined, reference, now)).toEqual(merged);
   });
   it('não inventa nova volta nem associa ocorrências ambíguas', () => {
     const merged = mergeStops(stops, []);
-    expect(estimateArrivals(merged, ['1', '2', '1', '3'], reference, now)).toEqual(merged);
-    const closed = estimateArrivals(merged, ['1', '2', '3', '1'], reference, now);
+    expect(
+      estimateArrivals(merged, ['1', '2', '1', '3'], reference, now, [0, 60, 120, 180]),
+    ).toEqual(merged);
+    const closed = estimateArrivals(
+      merged,
+      ['1', '2', '3', '1'],
+      reference,
+      now,
+      [0, 60, 120, 180],
+    );
     expect(closed[0]?.arrivals).toEqual([]);
     expect(closed[2]?.arrivals[0]?.estimated).toBe(true);
     expect(
       nextArrival(
-        estimateArrivals(merged, ['1', '2', '3'], reference, now + 180_001)[0]!.arrivals,
+        estimateArrivals(merged, ['1', '2', '3'], reference, now + 180_001, [0, 60, 120])[0]!
+          .arrivals,
         now + 180_001,
       ),
     ).toBeUndefined();
@@ -87,6 +96,7 @@ describe('TC-05-06/07 — fallback fixo autorizado na #58', () => {
       ['1', '2', '3'],
       second,
       now,
+      [0, 60, 120],
     );
     expect(nextArrival(estimated[2]!.arrivals, now)?.vehicleId).toBe('200');
     expect(estimated[1]?.arrivals.every((arrival) => !arrival.estimated)).toBe(true);
