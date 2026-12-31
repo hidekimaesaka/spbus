@@ -67,7 +67,8 @@ original enviada. `npm audit --omit=dev` ainda reporta quatro vulnerabilidades
 moderadas herdadas em `@fastify/static`/`glob`/`minimatch`; não foi aplicada
 atualização potencialmente incompatível.
 
-Ainda sem commit/PR/deploy. Configurações não secretas do Cosmos foram
+Commit `f8ec3a5` e PR [#94](https://github.com/hidekimaesaka/spbus/pull/94)
+criados. Sem merge ou deploy. Configurações não secretas do Cosmos foram
 registradas no App Service e a identidade/role foram provisionadas, mas o
 endpoint e a persistência não foram exercitados pelo processo publicado.
 `announcement` permanece `null` até aprovação de texto de comunicado. Não
