@@ -1,6 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import type { Line, PredictionsResponse, Stop, StopsResponse } from '../shared/contracts.js';
+import type {
+  Line,
+  PredictionFeedbackContext,
+  PredictionsResponse,
+  Stop,
+  StopsResponse,
+} from '../shared/contracts.js';
 import { getPredictions, getStops, RequestError } from './api.js';
+import { feedbackContextFor } from './feedback-context.js';
 
 export const REFRESH_INTERVAL = 30_000;
 
@@ -13,6 +20,7 @@ interface RouteData {
   schedules?: StopsResponse['schedules'];
   predictions: PredictionsResponse | null;
   referencePredictions: PredictionsResponse | null;
+  feedbackCandidate: PredictionFeedbackContext | null;
   stopsLoaded: boolean;
   predictionsLoaded: boolean;
   stopsFailed: boolean;
@@ -25,6 +33,7 @@ const initial: RouteData = {
   circular: false,
   predictions: null,
   referencePredictions: null,
+  feedbackCandidate: null,
   stopsLoaded: false,
   predictionsLoaded: false,
   stopsFailed: false,
@@ -36,7 +45,7 @@ function removed(error: unknown) {
 }
 
 export function useRouteData(line: Line, onRemoved: () => void) {
-  const { id: lineId, code, destination } = line;
+  const { id: lineId, code, destination, direction } = line;
   const [data, setData] = useState<RouteData>(initial);
   const [loading, setLoading] = useState(true);
   const [retrying, setRetrying] = useState(false);
@@ -104,6 +113,11 @@ export function useRouteData(line: Line, onRemoved: () => void) {
             setData((previous) => ({
               ...previous,
               predictions: response,
+              feedbackCandidate:
+                previous.feedbackCandidate?.lineId === lineId &&
+                previous.feedbackCandidate.direction === direction
+                  ? previous.feedbackCandidate
+                  : feedbackContextFor({ id: lineId, code, direction }, response, Date.now()),
               referencePredictions:
                 response.generatedAt && response.predictions.some((stop) => stop.arrivals.length)
                   ? response
@@ -172,7 +186,7 @@ export function useRouteData(line: Line, onRemoved: () => void) {
       document.removeEventListener('visibilitychange', visibilityChanged);
       retryAction.current = () => {};
     };
-  }, [lineId, code, destination]);
+  }, [lineId, code, destination, direction]);
 
   return {
     data,

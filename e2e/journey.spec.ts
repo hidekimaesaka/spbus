@@ -70,8 +70,38 @@ async function openSearch(page: Page) {
     }
   });
   await page.goto('/');
+  const announcement = page.getByRole('dialog', { name: 'Atualização do SPBus' });
+  await expect(announcement).toBeVisible();
+  await announcement.getByRole('button', { name: 'Entendi' }).click();
   await page.getByRole('button', { name: 'Pesquisar outra linha' }).click();
 }
+
+test('TC-08: comunicado aparece uma vez, recebe foco e salva “Entendi”', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.addInitScript(() => {
+    localStorage.setItem('spbus:profile', JSON.stringify({ step: 'done', favorites: [] }));
+  });
+  await page.goto('/');
+  const announcement = page.getByRole('dialog', { name: 'Atualização do SPBus' });
+  await expect(announcement).toBeVisible();
+  await expect(announcement.getByRole('button', { name: 'Entendi' })).toBeFocused();
+  expect(await announcement.evaluate((element) => getComputedStyle(element).animationName)).toBe(
+    'none',
+  );
+  expect(
+    (
+      await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+        .analyze()
+    ).violations,
+  ).toEqual([]);
+  await announcement.getByRole('button', { name: 'Entendi' }).click();
+  expect(
+    await page.evaluate(() => localStorage.getItem('spbus:announcement:feedback-2026-12-31')),
+  ).toBe('seen');
+  await page.reload();
+  await expect(page.getByRole('dialog', { name: 'Atualização do SPBus' })).toHaveCount(0);
+});
 async function select(page: Page) {
   await page.getByRole('combobox').fill('175');
   await page.getByRole('option', { name: /Jabaquara/ }).click();
@@ -430,4 +460,80 @@ test('MVP: programação GTFS e indicador de GPS na linha selecionada', async ({
   live = true;
   await page.getByRole('button', { name: 'Atualizar previsões' }).click();
   await expect(page.getByText('Rastreada por GPS')).toBeVisible();
+});
+
+test('TC-09: feedback inline preserva a previsão original sem enviar coordenadas', async ({
+  page,
+}) => {
+  let predictionCalls = 0;
+  let refreshed = false;
+  await openSearch(page);
+  await page.clock.install({ time: new Date('2026-12-31T12:00:00.000Z') });
+  await page.route('**/api/lines?*', (route) => route.fulfill({ json: { lines: [line] } }));
+  await page.route('**/api/lines/*/stops?*', (route) =>
+    route.fulfill({ json: { stops, coverage: 'monitored', order: 'unknown' } }),
+  );
+  await page.route('**/api/lines/*/predictions', (route) => {
+    predictionCalls++;
+    return route.fulfill({
+      json: {
+        generatedAt: '2026-12-31T11:59:59.000Z',
+        fetchedAt: '2026-12-31T11:59:59.200Z',
+        stale: false,
+        predictions: [
+          {
+            stopId: '1',
+            name: 'Parada Alfa',
+            latitude: -23.55,
+            longitude: -46.63,
+            arrivals: [
+              {
+                vehicleId: refreshed ? '200' : '100',
+                arrivalAt: refreshed ? '2026-12-31T12:10:00.000Z' : '2026-12-31T12:00:01.000Z',
+              },
+            ],
+          },
+        ],
+      },
+    });
+  });
+  let submitted: unknown;
+  await page.route('**/api/feedback', async (route) => {
+    submitted = route.request().postDataJSON();
+    await route.fulfill({ status: 201, json: { accepted: true } });
+  });
+  const input = page.getByRole('combobox');
+  await input.fill('175');
+  await page.clock.fastForward(350);
+  await page.getByRole('option', { name: /Jabaquara/ }).click();
+  await expect(page.getByRole('heading', { name: '175T-10' })).toBeVisible();
+  await expect(page.getByText('O ônibus chegou no tempo previsto?')).toBeHidden();
+  await expect.poll(() => predictionCalls).toBe(1);
+  refreshed = true;
+  await page.getByRole('button', { name: 'Atualizar previsões' }).click();
+  await expect.poll(() => predictionCalls).toBe(2);
+  await page.clock.fastForward(1_100);
+  await expect(page.getByText('O ônibus chegou no tempo previsto?')).toBeVisible();
+  expect(
+    (
+      await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+        .analyze()
+    ).violations,
+  ).toEqual([]);
+  await page.getByRole('button', { name: 'Sim' }).click();
+  await expect(page.getByText('Obrigado pelo retorno.')).toBeVisible();
+  expect(submitted).toMatchObject({
+    outcome: 'yes',
+    context: {
+      lineId: '623',
+      lineCode: '175T-10',
+      direction: 1,
+      stopId: '1',
+      vehicleId: '100',
+      predictedAt: '2026-12-31T12:00:01.000Z',
+      source: 'sptrans',
+    },
+  });
+  expect(JSON.stringify(submitted)).not.toMatch(/latitude|longitude/i);
 });

@@ -40,6 +40,9 @@ test('TC-06: configuração, favoritos e reabertura', async ({ page }) => {
   await page.getByRole('button', { name: 'Finalizar configuração' }).click();
   await expect(page.getByAltText('hidekimsk')).toBeVisible();
   await page.getByRole('button', { name: 'Ir para minhas linhas' }).click();
+  const announcement = page.getByRole('dialog', { name: 'Atualização do SPBus' });
+  await expect(announcement).toBeVisible();
+  await announcement.getByRole('button', { name: 'Entendi' }).click();
   await page.reload();
   await expect(page.getByText('Olá, Ana')).toBeVisible();
   await expect(page.getByRole('button', { name: /^175T-10.*Jabaquara/ })).toBeVisible();

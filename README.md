@@ -366,6 +366,8 @@ Acesse http://localhost:3001. O servidor serve o frontend compilado e a API no m
 | SPEC-004 | [nearest-stop.md](docs/specs/nearest-stop.md) | Permissões, Haversine, precisão, destaque |
 | SPEC-005 | [arrival-predictions.md](docs/specs/arrival-predictions.md) | ETA, fuso, virada do dia, atualização e dados antigos |
 | SPEC-006 | [local-persistence.md](docs/specs/local-persistence.md) | Persistência, restauração e recuperação |
+| SPEC-008 | [update-announcements.md](docs/specs/update-announcements.md) | Comunicados locais de atualização |
+| SPEC-009 | [prediction-feedback.md](docs/specs/prediction-feedback.md) | Feedback voluntário e contexto da previsão |
 
 Cada spec registra contexto, objetivo, requisitos funcionais e não funcionais, regras de negócio, fluxos, casos extremos, critérios Given/When/Then, dependências, referências ao Penpot e questões pendentes. Os IDs `AC-SS-NN` identificam critérios de aceitação e `TC-SS-NN` identificam os testes correspondentes.
 
@@ -393,6 +395,7 @@ Cada spec registra contexto, objetivo, requisitos funcionais e não funcionais, 
 | [ADR-0004](docs/architecture/adr/0004-client-side-geolocation.md) | Localização no navegador |
 | [ADR-0005](docs/architecture/adr/0005-deployment.md) | Serviço único gerenciado |
 | [ADR-0006](docs/architecture/adr/0006-gtfs-stop-catalog.md) | Complemento cadastral GTFS |
+| [ADR-0008](docs/architecture/adr/0008-feedback-storage.md) | Persistência e privacidade do feedback |
 
 ### Testes
 
@@ -478,3 +481,13 @@ O [runbook de deployment](docs/architecture/deployment.md) descreve Docker, Azur
 ### Estimativas complementares e atualização cadastral
 
 A previsão Olho Vivo tem prioridade. Sem ETA por parada, uma referência oficial recente pode alimentar cálculo pelos tempos programados do percurso GTFS; sem perfil temporal válido, não se usa o antigo fallback fixo de 1 minuto por trecho. A tela identifica a origem calculada e a referência expira em cinco minutos. Cadastro estático tem atualização bimestral por PR revisável e disparo manual. Consulte [SPEC-005](docs/specs/arrival-predictions.md), [ADR-0006](docs/architecture/adr/0006-gtfs-stop-catalog.md) e a [pesquisa sobre Google Maps, Moovit e SPTrans](docs/architecture/live-transit-research.md).
+
+### Comunicados de atualização
+
+O arquivo `src/client/announcement-config.ts` centraliza o comunicado incluído na release. `null` desativa a exibição. Para uma nova mensagem, defina um objeto com `id` novo, `enabled: true`, `title` e `message`; o identificador aceita letras, números, `_` e `-`. Use texto curto e revise o conteúdo antes de publicar. O app exibe o comunicado após a configuração inicial e lembra no armazenamento local quando ele é dispensado. Não há consulta de rede extra; limpar os dados do app remove essa lembrança.
+
+O comunicado aprovado para esta release anuncia o feedback voluntário e sua retenção de 30 dias, com link à política de privacidade.
+
+### Feedback sobre previsões
+
+O feedback é voluntário e aparece inline após o horário original de uma previsão recente da SPTrans. Há uma solicitação por sessão; para “não”, o usuário pode indicar se o ônibus chegou antes, atrasado ou não apareceu. A resposta e o contexto mínimo da previsão são guardados no Cosmos DB por 30 dias, sem nome, coordenadas, IP persistido ou texto livre. Consulte a [política de privacidade](public/privacidade.html) e a [SPEC-009](docs/specs/prediction-feedback.md). O feedback não é usado como verdade de campo ou medida de precisão do ETA.

@@ -6,6 +6,8 @@ import { clearLine, restoreLine, saveLine } from './persistence.js';
 import { useLocationAccess } from './location.js';
 import { SetupScene } from './scenes/SetupScene.js';
 import { TransitIcon } from './TransitIcon.js';
+import { announcement } from './announcement-config.js';
+import { UpdateAnnouncement } from './UpdateAnnouncement.js';
 
 type Theme = 'cobalto' | 'jardim' | 'ameixa';
 type Size = 'padrao' | 'grande' | 'extra';
@@ -235,6 +237,7 @@ export default function App() {
   const setup = profile.step === 'favorites';
   return (
     <main className="setup">
+      {!setup && <UpdateAnnouncement value={announcement} />}
       <div className="home-top">
         <div className="app-brand">
           <span className="brand-icon">

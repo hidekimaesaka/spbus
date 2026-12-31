@@ -103,6 +103,9 @@ REQ-006/009/010/013 → SPEC-005/007 / ADR-0007 / DES-001/002 →
 AC/TC-05-06–08 e AC/TC-07-04/06. A revisão de fallback e rótulos foi aprovada;
 implementação, avaliação e promoção são estados distintos. A linha de base
 reproduzível está em [eta-v2-baseline](testing/eta-v2-baseline.md).
+Na #91, o responsável também determinou que avaliação e coleta não sejam
+delegadas aos usuários: SPEC-007 e a arquitetura distinguem replay automático
+com passagens inferidas de evidência independente obtida pela equipe.
 
 ## Revisão do ETA Engine — DEC-020
 
@@ -123,6 +126,20 @@ REQ-006/009/010/013/015 → SPEC-005 / DES-001/002 → [#80](https://github.com/
 ## Configuração inicial e favoritas
 
 REQ-011/013/014/015 → SPEC-006 / temas e Roboto Mono no plano MVP → #83 e cenas #82 → AC-06-01 a 05 → TC-06 em `tests/client.test.tsx`, `e2e/onboarding.spec.ts` e `e2e/scenes.spec.ts`. A última linha é sugerida para usuários existentes. As referências anteriores de restauração direta da última linha foram substituídas por esta jornada.
+
+## Comunicados de atualização
+
+REQ-011/013/014/015 → [SPEC-008](specs/update-announcements.md) / DES-001/002 →
+[#93](https://github.com/hidekimaesaka/spbus/issues/93) → AC/TC-08-01–04
+(`docs/tasks/issue-93-comunicados.md`). Configuração local sem rede,
+comunicado desativado por padrão; feedback permanece uma especificação
+separada. Contagem agregada de linhas e ranking foram retirados do escopo.
+
+REQ-006/010/013/014/015 → [SPEC-009](specs/prediction-feedback.md) →
+[#93](https://github.com/hidekimaesaka/spbus/issues/93) → AC/TC-09-01–05
+aplicados e cobertos por testes de contrato, API, componente e E2E. Cosmos Free
+Tier com TTL de 30 dias aprovado; implementação local concluída, dependente de
+integração/publicação para ativar o endpoint.
 
 ## Redesign visual de transporte
 

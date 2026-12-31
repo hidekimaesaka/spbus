@@ -1,6 +1,7 @@
 import type {
   ApiErrorResponse,
   LinesResponse,
+  PredictionFeedbackSubmission,
   PredictionsResponse,
   StopsResponse,
   Line,
@@ -16,8 +17,8 @@ export class RequestError extends Error {
   }
 }
 
-async function request<T>(path: string, signal?: AbortSignal): Promise<T> {
-  const response = await fetch(path, { signal });
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await fetch(path, init);
   if (!response.ok) {
     const body = (await response.json().catch(() => null)) as ApiErrorResponse | null;
     throw new RequestError(
@@ -29,14 +30,22 @@ async function request<T>(path: string, signal?: AbortSignal): Promise<T> {
   return response.json() as Promise<T>;
 }
 export const searchLines = (query: string, signal?: AbortSignal) =>
-  request<LinesResponse>('/api/lines?query=' + encodeURIComponent(query), signal);
+  request<LinesResponse>('/api/lines?query=' + encodeURIComponent(query), { signal });
 export const getStops = (line: Pick<Line, 'id' | 'code' | 'destination'>, signal?: AbortSignal) =>
   request<StopsResponse>(
     '/api/lines/' +
       encodeURIComponent(line.id) +
       '/stops?' +
       new URLSearchParams({ code: line.code, destination: line.destination }),
-    signal,
+    { signal },
   );
 export const getPredictions = (id: string, signal?: AbortSignal) =>
-  request<PredictionsResponse>('/api/lines/' + encodeURIComponent(id) + '/predictions', signal);
+  request<PredictionsResponse>('/api/lines/' + encodeURIComponent(id) + '/predictions', {
+    signal,
+  });
+export const submitPredictionFeedback = (feedback: PredictionFeedbackSubmission) =>
+  request<{ accepted: boolean }>('/api/feedback', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(feedback),
+  });
