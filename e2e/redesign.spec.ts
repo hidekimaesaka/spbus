@@ -82,6 +82,9 @@ for (const width of [360, 390, 430]) {
     );
     await page.reload();
     await expect(page.getByRole('heading', { name: 'Minhas linhas' })).toBeVisible();
+    const announcement = page.getByRole('dialog', { name: 'Atualização do SPBus' });
+    await expect(announcement).toBeVisible();
+    await announcement.getByRole('button', { name: 'Entendi' }).click();
     expect(
       (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()).violations,
     ).toEqual([]);

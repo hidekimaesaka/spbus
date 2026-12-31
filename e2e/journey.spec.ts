@@ -70,8 +70,38 @@ async function openSearch(page: Page) {
     }
   });
   await page.goto('/');
+  const announcement = page.getByRole('dialog', { name: 'Atualização do SPBus' });
+  await expect(announcement).toBeVisible();
+  await announcement.getByRole('button', { name: 'Entendi' }).click();
   await page.getByRole('button', { name: 'Pesquisar outra linha' }).click();
 }
+
+test('TC-08: comunicado aparece uma vez, recebe foco e salva “Entendi”', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.addInitScript(() => {
+    localStorage.setItem('spbus:profile', JSON.stringify({ step: 'done', favorites: [] }));
+  });
+  await page.goto('/');
+  const announcement = page.getByRole('dialog', { name: 'Atualização do SPBus' });
+  await expect(announcement).toBeVisible();
+  await expect(announcement.getByRole('button', { name: 'Entendi' })).toBeFocused();
+  expect(await announcement.evaluate((element) => getComputedStyle(element).animationName)).toBe(
+    'none',
+  );
+  expect(
+    (
+      await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+        .analyze()
+    ).violations,
+  ).toEqual([]);
+  await announcement.getByRole('button', { name: 'Entendi' }).click();
+  expect(
+    await page.evaluate(() => localStorage.getItem('spbus:announcement:feedback-2026-12-31')),
+  ).toBe('seen');
+  await page.reload();
+  await expect(page.getByRole('dialog', { name: 'Atualização do SPBus' })).toHaveCount(0);
+});
 async function select(page: Page) {
   await page.getByRole('combobox').fill('175');
   await page.getByRole('option', { name: /Jabaquara/ }).click();

@@ -486,6 +486,8 @@ A previsão Olho Vivo tem prioridade. Sem ETA por parada, uma referência oficia
 
 O arquivo `src/client/announcement-config.ts` centraliza o comunicado incluído na release. `null` desativa a exibição. Para uma nova mensagem, defina um objeto com `id` novo, `enabled: true`, `title` e `message`; o identificador aceita letras, números, `_` e `-`. Use texto curto e revise o conteúdo antes de publicar. O app exibe o comunicado após a configuração inicial e lembra no armazenamento local quando ele é dispensado. Não há consulta de rede extra; limpar os dados do app remove essa lembrança.
 
+O comunicado aprovado para esta release anuncia o feedback voluntário e sua retenção de 30 dias, com link à política de privacidade.
+
 ### Feedback sobre previsões
 
 O feedback é voluntário e aparece inline após o horário original de uma previsão recente da SPTrans. Há uma solicitação por sessão; para “não”, o usuário pode indicar se o ônibus chegou antes, atrasado ou não apareceu. A resposta e o contexto mínimo da previsão são guardados no Cosmos DB por 30 dias, sem nome, coordenadas, IP persistido ou texto livre. Consulte a [política de privacidade](public/privacidade.html) e a [SPEC-009](docs/specs/prediction-feedback.md). O feedback não é usado como verdade de campo ou medida de precisão do ETA.

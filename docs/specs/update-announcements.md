@@ -1,5 +1,11 @@
 # SPEC-008 — Comunicados de atualização
 
+**Comunicado ativo aprovado pelo responsável em 31/12/2026:** ID
+`feedback-2026-12-31`, título “Atualização do SPBus” e mensagem “Agora você
+pode avaliar as previsões de chegada. O feedback é opcional e é apagado após
+30 dias. Consulte a política de privacidade para saber mais.” Nova mensagem
+usa ID novo e requer revisão antes de ser habilitada.
+
 REQ-011/013/014/015, DES-001/002, issue #93. A configuração local versionada
 define um comunicado opcional com identificador, ativação, título e mensagem;
 nenhuma requisição extra é necessária. Comunicação ausente, desativada ou
@@ -25,5 +31,6 @@ texto, sem HTML arbitrário. Sem autenticação, dados de passageiro ou serviço
 | AC-08-04 | Diálogo é rotulado, focável, fechável e respeita movimento reduzido. |
 
 TC-08-01–04: testes de componente e navegação; reabertura e ausência de
-armazenamento; verificação de teclado e acessibilidade. Publicação futura
-exige revisar o conteúdo pelo responsável e ativar configuração na release.
+armazenamento; verificação de teclado e acessibilidade. O texto desta release
+foi aprovado pelo responsável e está habilitado em
+`src/client/announcement-config.ts`.

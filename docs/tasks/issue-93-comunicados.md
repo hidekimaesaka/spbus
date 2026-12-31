@@ -10,8 +10,8 @@ AC/TC-08-01–04. A issue #93 não possui bloqueadores nativos.
 
 ## Instruções e limites
 
-Usar configuração central vazia/desativada por padrão; exibir só na página
-inicial após onboarding e persistir IDs de comunicados dispensados. Preservar
+Usar configuração central explícita e revisada; exibir só na página inicial
+após onboarding e persistir IDs de comunicados dispensados. Preservar
 acessibilidade, foco e movimento reduzido; indisponibilidade de localStorage
 não pode bloquear navegação. Não criar anúncio prometendo feedback antes de
 sua implementação. Não modificar Penpot; a infraestrutura do feedback segue a
@@ -28,18 +28,18 @@ decisão aprovada e descrita na SPEC-009.
 
 ## Progresso e restante
 
-Implementação local com configuração `null` por padrão, componente de diálogo,
+Implementação local com configuração central e componente de diálogo,
 persistência local e documentação no README. Testes de componente exercitam
 abertura, persistência, novo ID, desativação, erro de armazenamento e Escape.
 Typecheck, lint, format:check, build, 85 testes Vitest, seis testes Python e
-29 E2E passaram; um E2E foi ignorado. Os três testes GPS vazios preexistentes
+31 E2E passaram; um E2E foi ignorado. Os três testes GPS vazios preexistentes
 continuam incluídos nos 85 e não são evidência de comportamento.
 
-Resta verificar o diálogo habilitado em navegador real, incluindo foco,
-teclado e movimento reduzido; os E2E atuais rodam com configuração `null` e
-não cobrem a apresentação do comunicado. A política de armazenamento de dados
-de servidor foi atualizada para o feedback. O texto do comunicado não foi
-aprovado; a configuração permanece desativada.
+O responsável aprovou o texto do comunicado e ele está habilitado na
+configuração desta release. O E2E desktop/mobile exercita diálogo nativo, foco,
+axe, dispensação e persistência. O CSS desativa a animação com movimento
+reduzido; validação manual com leitor de tela ainda não foi feita. A política
+de armazenamento de dados de servidor foi atualizada para o feedback.
 
 ## Feedback — progresso
 
@@ -50,8 +50,8 @@ esta conta usa throughput provisionado. O responsável aprovou retenção de 30
 dias. Banco e contêiner foram provisionados com TTL de 2.592.000 segundos,
 400 RU/s compartilhados e chave de partição aleatória `/id`. A identidade
 gerenciada do App Service recebeu Cosmos DB Built-in Data Contributor apenas
-no banco `spbus-feedback`. Implementação e testes do fluxo estão em andamento;
-nenhuma resposta foi coletada.
+no banco `spbus-feedback`. Implementação e testes locais do fluxo foram
+concluídos; nenhuma resposta foi coletada.
 
 Implementados contrato fechado, limite do corpo, rate limit em memória de
 cinco envios/minuto por IP, idempotência por UUID, Cosmos SDK com
@@ -61,15 +61,16 @@ Nenhuma coordenada, nome, IP ou texto livre é persistido. A política de
 privacidade e o README foram atualizados.
 
 Verificação local: typecheck, lint, format:check e build passaram; Vitest 85,
-Python 6 e Playwright 29 passaram, 1 E2E foi ignorado. TC-09 verifica em
+Python 6 e Playwright 31 passaram, 1 E2E foi ignorado. TC-09 verifica em
 navegador desktop e mobile que uma atualização posterior não altera a previsão
 original enviada. `npm audit --omit=dev` ainda reporta quatro vulnerabilidades
 moderadas herdadas em `@fastify/static`/`glob`/`minimatch`; não foi aplicada
 atualização potencialmente incompatível.
 
-Commit `f8ec3a5` e PR [#94](https://github.com/hidekimaesaka/spbus/pull/94)
-criados. Sem merge ou deploy. Configurações não secretas do Cosmos foram
+Commits `f8ec3a5` e `7d97075` e PR
+[#94](https://github.com/hidekimaesaka/spbus/pull/94) foram criados. Sem merge
+ou deploy. Configurações não secretas do Cosmos foram
 registradas no App Service e a identidade/role foram provisionadas, mas o
 endpoint e a persistência não foram exercitados pelo processo publicado.
-`announcement` permanece `null` até aprovação de texto de comunicado. Não
-houve coleta de respostas.
+O código atualizado e o comunicado aprovado estão no PR #94; sem deploy nem
+coleta de respostas.
